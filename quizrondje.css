@@ -1,0 +1,64 @@
+/* Quizrondje quiz: gedeelde basis voor host en deelnemer.
+   Bron: quizrondje.nl (live/site.css, live/v7/v7.css) + kerstaccenten groen en rood. */
+:root {
+  --nacht: #0b0c1a;
+  --nacht-2: #12133a;
+  --kaart: #171936;
+  --kaart-2: #1f2147;
+  --lijn: rgba(255, 255, 255, .14);
+  --ink: #f4f5fb;
+  --zacht: #c9cbe0;
+  --stil: #9a9dbd;
+  --geel-licht: #ffdf7e;
+  --geel: #efc454;
+  --geel-diep: #e2a92c;
+  --op-geel: #1a1b45;
+  --rood: #d63344;
+  --rood-diep: #a81f32;
+  --groen: #2a9d63;
+  --groen-diep: #14513a;
+  --goed: #4fd08b;
+  --fout: #ff7a86;
+  /* Antwoordkleuren: gelijk op tv en telefoon, altijd met letter of icoon erbij. */
+  --a: #c9303f;
+  --b: #1b7f4d;
+  --c: #3a5bd0;
+  --d: #efc454;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --font-kop: 'Inter Tight', system-ui, sans-serif;
+  --font-tekst: 'Inter', system-ui, sans-serif;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--nacht); color: var(--ink); font-family: var(--font-tekst); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--font-kop); text-wrap: balance; letter-spacing: -0.02em; }
+button { font: inherit; color: inherit; }
+img, svg { display: block; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: .2em solid var(--geel-licht); outline-offset: .18em; }
+
+/* De knop: gele pil uit het logo, met pijl in een nachtblauwe schijf. */
+.knop {
+  display: inline-flex; align-items: center; justify-content: center; gap: .7em;
+  min-height: 3.3em; padding: 0 .55em 0 1.7em; border: 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(180deg, var(--geel-licht), var(--geel) 55%, var(--geel-diep));
+  color: var(--op-geel); font-family: var(--font-tekst); font-weight: 800; line-height: 1; white-space: nowrap; text-decoration: none;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 -2px 0 rgba(120, 70, 0, .25) inset, 0 .8em 1.8em -.7em rgba(239, 196, 84, .55);
+  transition: transform 160ms var(--ease), box-shadow 300ms ease; -webkit-tap-highlight-color: transparent;
+}
+.knop .pijl { display: grid; place-items: center; width: 2.3em; height: 2.3em; border-radius: 50%; background: var(--op-geel); color: var(--geel-licht); transition: background-color 240ms ease, color 240ms ease; }
+.knop .pijl svg { width: 1em; height: 1em; }
+.knop--plat { padding: 0 1.7em; }
+@media (hover: hover) and (pointer: fine) {
+  .knop:hover { box-shadow: 0 1px 0 rgba(255, 255, 255, .55) inset, 0 -2px 0 rgba(120, 70, 0, .25) inset, 0 0 0 .35em rgba(239, 196, 84, .16), 0 1.2em 2.4em -.8em rgba(239, 196, 84, .55); }
+  .knop:hover .pijl { background: var(--rood); color: #fff; }
+}
+.knop:active { transform: translateY(1px) scale(.97); }
+.knop:disabled { opacity: .5; cursor: default; }
+
+.icoon { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
