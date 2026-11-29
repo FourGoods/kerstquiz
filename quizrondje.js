@@ -1,8 +1,8 @@
 /* Quizrondje kerstquiz: gedeelde logica voor host en deelnemer.
-   - Alle 68 vragen (8 rondes) en de antwoordcontrole, 1-op-1 uit de quiz van de compagnon (origineel-v3).
+   - Alle 64 vragen (8 rondes) en de antwoordcontrole, 1-op-1 uit de quiz van de compagnon (origineel-v3).
    - verbind(): echte Socket.IO-server als die er is, anders een demo zonder server.
    Socket-events en speciale codes zijn ongewijzigd:
-   volgende-vraag (index, {index, subfase} of -101 t/m -107, 68 = overzicht ronde 8), toon-eindstand, enz. */
+   volgende-vraag (index, {index, subfase} of -101 t/m -107, 64 = overzicht ronde 8), toon-eindstand, enz. */
 (function () {
   'use strict';
 
@@ -76,11 +76,7 @@
     {"r":8,"type":"keuze","vraag":"Nederland staat bekend als handelsland. Maar klopt het dat Nederland op China na de grootste exporteur van kerstdecoratie ter wereld is?","opties":["Waar","Niet waar"],"juist":"Waar","beeld":"elementen/ronde_8/ronde8_vraag5_visueel_voorbeeld.jpg"},
     {"r":8,"type":"keuze","vraag":"Nederlanders ruilen hun eigen huiskamer rond Kerst graag in voor het buitenland. Oostenrijk klinkt als de ultieme kersthotspot, maar klopt het dat dit land ook écht onze nummer één bestemming is?","opties":["Waar","Niet waar"],"juist":"Niet waar","beeld":"elementen/ronde_8/ronde8_vraag6_visueel_voorbeeld.jpg"},
     {"r":8,"type":"getal","vraag":"Kerst is verreweg het populairste decemberfeest in Nederland. Maar hoeveel procent van de Nederlandse bevolking viert Kerst eigenlijk? Je mag er 5% vanaf zitten.","opties":[],"juist":"85%","beeld":"elementen/ronde_8/ronde8_vraag7_visueel_voorbeeld.jpg"},
-    {"r":8,"type":"getal","vraag":"De een vindt het pure kerstmagie, de ander een absolute kerstmisdaad. Hoeveel procent van de Nederlanders heeft de boom al staan vóór Sinterklaas?","opties":[],"juist":"25%","beeld":"elementen/ronde_8/ronde8_vraag8_visueel_voorbeeld.jpg"},
-    {"r":8,"type":"keuze","vraag":"De kerstman heeft het druk in december, maar in welke provincie worden de meeste kerstkaarten per inwoner ontvangen?","opties":["A) Zuid-Holland","B) Friesland","C) Drenthe","D) Noord-Holland"],"juist":"C) Drenthe","beeld":"elementen/ronde_8/ronde8_vraag9_visueel_voorbeeld.jpg"},
-    {"r":8,"type":"keuze","vraag":"Supermarkten draaien in de dagen voor Kerst overuren. Op welke dag is het in Nederland meestal het allerdrukst met de kerstboodschappen?","opties":["A) 21 december","B) 22 december","C) 23 december","D) 24 december"],"juist":"C) 23 december","beeld":"elementen/ronde_8/ronde8_vraag10_visueel_voorbeeld.jpg"},
-    {"r":8,"type":"keuze","vraag":"Elk jaar worden er indrukwekkende kerstbomen opgezet over de hele wereld. Maar in december 2025 brak een 150 jaar oude boom op een Engels landgoed het Guinness World Record als hoogste levende versierde kerstboom ter wereld. Hoe hoog was deze boom?","opties":["A) 44,7 meter","B) 64,6 meter","C) 53,4 meter","D) 71,2 meter"],"juist":"A) 44,7 meter","beeld":"elementen/ronde_8/ronde8_vraag11_visueel_voorbeeld.jpg"},
-    {"r":8,"type":"keuze","vraag":"De traditionele kerstperiode loopt van 21 december tot Driekoningen op 6 januari. Maar wees eens eerlijk: hoelang staat kerstdecoratie écht in Nederlandse huiskamers? Denk vanaf de eerste kerstlampjes tot het moment waarop alles weer wordt opgeruimd.","opties":["A) 10–20 dagen","B) 20–30 dagen","C) 30–40 dagen","D) 40–50 dagen"],"juist":"C) 30–40 dagen","beeld":"elementen/ronde_8/ronde8_vraag12_visueel_voorbeeld.jpg"}
+    {"r":8,"type":"getal","vraag":"De een vindt het pure kerstmagie, de ander een absolute kerstmisdaad. Hoeveel procent van de Nederlanders heeft de boom al staan vóór Sinterklaas?","opties":[],"juist":"25%","beeld":"elementen/ronde_8/ronde8_vraag8_visueel_voorbeeld.jpg"}
   ]/*EINDE*/;
 
   var NAMEN = { 2: 'Muziekronde', 4: 'Filmronde', 6: 'Kerst wereldwijd', 7: 'Spelronde' };
@@ -208,10 +204,6 @@
       case 61: return bevat(a, 'niet waar');
       case 62: return tussen(a, /[^0-9.]/g, 80, 90);
       case 63: return tussen(a, /[^0-9.]/g, 20, 30);
-      case 64: return begint(a, 'c') || bevat(a, 'drenthe');
-      case 65: return begint(a, 'c') || bevat(a, '23');
-      case 66: return begint(a, 'a') || bevat(a, '44,7');
-      case 67: return begint(a, 'c') || bevat(a, '30–40');
     }
     return false;
   }
