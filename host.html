@@ -161,14 +161,20 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 .fragment { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 1.4rem; }
 .film { position: relative; height: 100%; aspect-ratio: 16 / 9; max-width: 100%; border-radius: 1.8rem; overflow: hidden; background: #000; box-shadow: 0 0 0 .1rem var(--lijn), 0 3rem 6rem -3rem rgba(0, 0, 0, .9); }
 .film video { width: 100%; height: 100%; object-fit: contain; display: block; }
-.speelknop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.wacht-laag { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem; padding: 2rem; text-align: center; background: rgba(11, 12, 26, .82); backdrop-filter: blur(.4rem); }
+.wacht-laag[hidden] { display: none; }
+.wacht-laag p { font-size: 2.2rem; font-weight: 700; color: var(--ink); max-width: 48rem; }
+.speelknop { position: relative; }
+.film .speelknop:not(.wacht-laag .speelknop) { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .speelknop[hidden] { display: none; }
 .context { display: flex; align-items: center; justify-content: center; gap: 1rem; font-size: 1.9rem; font-weight: 600; color: var(--zacht); text-align: center; }
 .context .icoon { flex: none; width: 2.4rem; height: 2.4rem; color: var(--geel); }
 .context b { color: var(--goed); font-weight: 800; }
-.luister { height: 100%; display: grid; place-content: center; justify-items: center; text-align: center; gap: 2.4rem; }
+.luister { height: 100%; display: grid; place-content: center; justify-items: center; text-align: center; gap: 2rem; }
 .luister h1 { font-size: 5rem; font-weight: 800; line-height: 1; }
 .luister .context { max-width: 62rem; }
+.geluid-melding { font-size: 2.1rem; font-weight: 700; color: var(--geel); max-width: 56rem; }
+.geluid-melding[hidden] { display: none; }
 .plaat { position: relative; width: 21rem; height: 21rem; border: 0; border-radius: 50%; background: var(--kaart-2); display: grid; place-items: center; cursor: pointer; box-shadow: 0 0 8rem rgba(239, 196, 84, .3), 0 3rem 6rem -2rem rgba(0, 0, 0, .8); }
 .plaat > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 .plaat circle { fill: none; stroke-width: 5; }
@@ -590,34 +596,47 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   }
 
   /* ---------- Fragment: film of muziek ---------- */
+  function vraagtGeluidVooraf(i) {
+    // Ronde 2 vraag 3 & 4 (10, 11) en ronde 4 vraag 5 & 6 (28, 29)
+    return i === 10 || i === 11 || i === 28 || i === 29;
+  }
+
   function fragment(i) {
     stop(); zetFase('fragment'); idx = i;
-    var v = V[i];
+    var v = V[i], handmatig = vraagtGeluidVooraf(i);
     zetPlek(v.r, 'Vraag ' + v.nr + ' van ' + R[v.r].aantal, i);
     if (v.video) {
       toon('<div class="fragment"><div class="film"><video id="media" src="' + encodeURI(v.video) + '" preload="auto" playsinline controls></video>' +
-        '<button class="knop speelknop" id="speel" type="button" hidden>Start fragment <span class="pijl">' + Q.ICOON.speel + '</span></button></div>' +
-        '<p class="context">' + Q.ICOON.geluid + '<span>' + esc(v.context) + '</span></p></div>');
+        (handmatig
+          ? '<div class="wacht-laag" id="wacht-laag"><p>' + Q.ICOON.geluid + ' Zet eerst het geluid aan. Klik op play als je klaar bent voor het fragment.</p>' +
+            '<button class="knop speelknop" id="speel" type="button">Speel fragment <span class="pijl">' + Q.ICOON.speel + '</span></button></div>'
+          : '<button class="knop speelknop" id="speel" type="button" hidden>Start fragment <span class="pijl">' + Q.ICOON.speel + '</span></button>') +
+        '</div><p class="context">' + Q.ICOON.geluid + '<span>' + esc(v.context) + '</span></p></div>');
     } else {
       toon('<div class="luister"><button class="plaat" id="speel" type="button" aria-label="Speel het fragment af">' +
         '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="baan" cx="50" cy="50" r="46"/><circle class="loop" id="voortgang" cx="50" cy="50" r="46"/></svg>' +
         '<span class="start">' + Q.ICOON.speel.replace('class="icoon"', 'class="icoon" style="width:100%;height:100%"') + '</span>' +
         '<span class="golf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>' +
+        '<p class="geluid-melding" id="geluid-melding"' + (handmatig ? '' : ' hidden') + '>' + Q.ICOON.geluid + ' Zet eerst het geluid aan en klik daarna op play voor het nummer.</p>' +
         '<h1>Luister goed</h1><p class="context">' + Q.ICOON.geluid + '<span>' + esc(v.context) + '</span></p>' +
         '<audio id="media" src="' + encodeURI(v.audio) + '" preload="auto"></audio></div>');
     }
-    speelMedia(function () { if (fase === 'fragment' && idx === i) volgende(); });
+    speelMedia(function () { if (fase === 'fragment' && idx === i) volgende(); }, handmatig);
     if (SNEL) straks(volgende, 0, 1200);
   }
-  function speelMedia(klaar) {
-    var m = $('media'), knop = $('speel'), plaat = knop.classList.contains('plaat');
-    function start() { var p = m.play(); if (p && p.catch) p.catch(function () { if (!plaat) knop.hidden = false; }); }
-    m.addEventListener('play', function () { if (plaat) knop.classList.add('speelt'); else knop.hidden = true; });
+  function speelMedia(klaar, handmatig) {
+    var m = $('media'), knop = $('speel'), plaat = knop.classList.contains('plaat'), laag = $('wacht-laag'), geluidMelding = $('geluid-melding');
+    function start() { var p = m.play(); if (p && p.catch) p.catch(function () { if (!plaat && !handmatig) knop.hidden = false; }); }
+    m.addEventListener('play', function () {
+      if (plaat) knop.classList.add('speelt'); else knop.hidden = true;
+      if (laag) laag.hidden = true;
+      if (geluidMelding) geluidMelding.hidden = true;
+    });
     m.addEventListener('pause', function () { if (plaat) knop.classList.remove('speelt'); });
     m.addEventListener('ended', function () { if (plaat) knop.classList.remove('speelt'); wacht = setTimeout(klaar, 1200); });
     if (plaat) m.addEventListener('timeupdate', function () { if (m.duration) $('voortgang').style.strokeDashoffset = 289 * (1 - m.currentTime / m.duration); });
     knop.onclick = function () { if (m.paused) start(); else if (plaat) m.pause(); };
-    if (!SNEL) start();
+    if (!SNEL && !handmatig) start();
   }
 
   /* ---------- Onthulling na de vraag ---------- */
