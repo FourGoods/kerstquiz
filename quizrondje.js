@@ -95,7 +95,10 @@
     'mistle tow',
     'mistletoh',
     'mistletoee',
+    'misteltoh',
+    'misteltow',
     'mistletoew',
+    'misteltoew',
     'mistelto'
   ];
 
