@@ -170,11 +170,17 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 .context { display: flex; align-items: center; justify-content: center; gap: 1rem; font-size: 1.9rem; font-weight: 600; color: var(--zacht); text-align: center; }
 .context .icoon { flex: none; width: 2.4rem; height: 2.4rem; color: var(--geel); }
 .context b { color: var(--goed); font-weight: 800; }
-.luister { height: 100%; display: grid; place-content: center; justify-items: center; text-align: center; gap: 2rem; }
+.luister { height: 100%; display: grid; place-content: center; justify-items: center; text-align: center; gap: 2.4rem; }
 .luister h1 { font-size: 5rem; font-weight: 800; line-height: 1; }
 .luister .context { max-width: 62rem; }
-.geluid-melding { font-size: 2.1rem; font-weight: 700; color: var(--geel); max-width: 56rem; }
-.geluid-melding[hidden] { display: none; }
+.luister-intro { display: flex; flex-direction: column; align-items: center; gap: 1.4rem; max-width: 68rem; padding: 3rem 3.8rem; border-radius: 2rem; background: var(--kaart); box-shadow: 0 0 0 .12rem var(--lijn) inset, 0 3rem 6rem -3rem rgba(0, 0, 0, .85); }
+.luister-intro[hidden] { display: none; }
+.luister-intro .geluid-hint { display: inline-flex; align-items: center; gap: .8rem; font-size: 2rem; font-weight: 700; color: var(--geel); }
+.luister-intro .geluid-hint .icoon { width: 2.4rem; height: 2.4rem; flex: none; }
+.luister-intro h1 { font-size: 4.6rem; font-weight: 800; line-height: 1.05; }
+.luister-intro p { font-size: 2rem; font-weight: 600; color: var(--zacht); line-height: 1.4; }
+.luister-actief { display: flex; flex-direction: column; align-items: center; gap: 2.2rem; }
+.luister-actief[hidden] { display: none; }
 .plaat { position: relative; width: 21rem; height: 21rem; border: 0; border-radius: 50%; background: var(--kaart-2); display: grid; place-items: center; cursor: pointer; box-shadow: 0 0 8rem rgba(239, 196, 84, .3), 0 3rem 6rem -2rem rgba(0, 0, 0, .8); }
 .plaat > svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
 .plaat circle { fill: none; stroke-width: 5; }
@@ -612,12 +618,29 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
             '<button class="knop speelknop" id="speel" type="button">Speel fragment <span class="pijl">' + Q.ICOON.speel + '</span></button></div>'
           : '<button class="knop speelknop" id="speel" type="button" hidden>Start fragment <span class="pijl">' + Q.ICOON.speel + '</span></button>') +
         '</div><p class="context">' + Q.ICOON.geluid + '<span>' + esc(v.context) + '</span></p></div>');
+    } else if (handmatig) {
+      toon('<div class="luister">' +
+        '<div class="luister-intro" id="luister-intro">' +
+          '<div class="geluid-hint">' + Q.ICOON.geluid + '<span>Zet eerst het geluid aan</span></div>' +
+          '<h1>Luister goed</h1>' +
+          '<p>' + esc(v.context) + '</p>' +
+          '<button class="knop speelknop" id="speel" type="button">Play voor het nummer <span class="pijl">' + Q.ICOON.speel + '</span></button>' +
+        '</div>' +
+        '<div class="luister-actief" id="luister-actief" hidden>' +
+          '<button class="plaat" id="plaat" type="button" aria-label="Pauzeer of hervat het fragment">' +
+            '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="baan" cx="50" cy="50" r="46"/><circle class="loop" id="voortgang" cx="50" cy="50" r="46"/></svg>' +
+            '<span class="start">' + Q.ICOON.speel.replace('class="icoon"', 'class="icoon" style="width:100%;height:100%"') + '</span>' +
+            '<span class="golf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' +
+          '</button>' +
+          '<h1>Luister goed</h1>' +
+          '<p class="context">' + Q.ICOON.geluid + '<span>' + esc(v.context) + '</span></p>' +
+        '</div>' +
+        '<audio id="media" src="' + encodeURI(v.audio) + '" preload="auto"></audio></div>');
     } else {
       toon('<div class="luister"><button class="plaat" id="speel" type="button" aria-label="Speel het fragment af">' +
         '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="baan" cx="50" cy="50" r="46"/><circle class="loop" id="voortgang" cx="50" cy="50" r="46"/></svg>' +
         '<span class="start">' + Q.ICOON.speel.replace('class="icoon"', 'class="icoon" style="width:100%;height:100%"') + '</span>' +
         '<span class="golf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>' +
-        '<p class="geluid-melding" id="geluid-melding"' + (handmatig ? '' : ' hidden') + '>' + Q.ICOON.geluid + ' Zet eerst het geluid aan en klik daarna op play voor het nummer.</p>' +
         '<h1>Luister goed</h1><p class="context">' + Q.ICOON.geluid + '<span>' + esc(v.context) + '</span></p>' +
         '<audio id="media" src="' + encodeURI(v.audio) + '" preload="auto"></audio></div>');
     }
@@ -625,17 +648,19 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     if (SNEL) straks(volgende, 0, 1200);
   }
   function speelMedia(klaar, handmatig) {
-    var m = $('media'), knop = $('speel'), plaat = knop.classList.contains('plaat'), laag = $('wacht-laag'), geluidMelding = $('geluid-melding');
+    var m = $('media'), knop = $('speel'), plaat = $('plaat') || (knop.classList.contains('plaat') ? knop : null), laag = $('wacht-laag'), introVlak = $('luister-intro'), actiefVlak = $('luister-actief');
     function start() { var p = m.play(); if (p && p.catch) p.catch(function () { if (!plaat && !handmatig) knop.hidden = false; }); }
     m.addEventListener('play', function () {
-      if (plaat) knop.classList.add('speelt'); else knop.hidden = true;
+      if (plaat) plaat.classList.add('speelt'); else knop.hidden = true;
       if (laag) laag.hidden = true;
-      if (geluidMelding) geluidMelding.hidden = true;
+      if (introVlak) introVlak.hidden = true;
+      if (actiefVlak) actiefVlak.hidden = false;
     });
-    m.addEventListener('pause', function () { if (plaat) knop.classList.remove('speelt'); });
-    m.addEventListener('ended', function () { if (plaat) knop.classList.remove('speelt'); wacht = setTimeout(klaar, 1200); });
+    m.addEventListener('pause', function () { if (plaat) plaat.classList.remove('speelt'); });
+    m.addEventListener('ended', function () { if (plaat) plaat.classList.remove('speelt'); wacht = setTimeout(klaar, 1200); });
     if (plaat) m.addEventListener('timeupdate', function () { if (m.duration) $('voortgang').style.strokeDashoffset = 289 * (1 - m.currentTime / m.duration); });
-    knop.onclick = function () { if (m.paused) start(); else if (plaat) m.pause(); };
+    knop.onclick = function () { if (m.paused) start(); else if (plaat && !handmatig) plaat.pause(); };
+    if (plaat && plaat !== knop) plaat.onclick = function () { if (m.paused) start(); else plaat.pause(); };
     if (!SNEL && !handmatig) start();
   }
 
