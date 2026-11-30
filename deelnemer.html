@@ -175,30 +175,67 @@ button.teg:active { transform: scale(.95); }
   var verbinding = Q.verbind('deelnemer'), socket = verbinding.socket, DEMO = verbinding.demo;
   var $ = function (id) { return document.getElementById(id); };
   var scherm = $('scherm');
-  var SLEUTEL = 'huidigeDeelnemerNaam'; // zelfde sleutel als de originele quiz
+  var SLEUTEL = 'huidigeDeelnemerNaam';
 
   var naam = '';
-  // deelnemer.html?nieuw begint schoon: de bewaarde naam wordt vergeten.
   try { if (/[?&]nieuw/.test(location.search)) localStorage.removeItem(SLEUTEL); naam = localStorage.getItem(SLEUTEL) || ''; } catch (e) {}
-  var idx = -1, sub = null, eind = false, alle = {}, spelers = [], eigen = {}, tik = null, over = Q.TIJD, totaal = Q.TIJD, getoond = null, om = {};
+  var idx = -1, sub = null, eind = false, alle = {}, spelers = [], eigen = {}, over = Q.TIJD, totaal = Q.TIJD, pauze = false, getoond = null, om = {};
 
   function bewaar(n) { naam = n; try { n ? localStorage.setItem(SLEUTEL, n) : localStorage.removeItem(SLEUTEL); } catch (e) {} $('wie').textContent = n; }
   function toon(html) { scherm.className = ''; scherm.innerHTML = '<div class="in">' + html + '</div>'; window.scrollTo(0, 0); }
-  function stop() { clearInterval(tik); tik = null; }
+  function stop() { /* tijd wordt synchroon met de host bijgewerkt */ }
   function mijnAntwoord(i) { if (eigen[i] !== undefined) return eigen[i]; var a = alle[naam]; return a ? a[i] : undefined; }
   function mijnAntwoorden() { var uit = {}, a = alle[naam] || {}, k; for (k in a) uit[k] = a[k]; for (k in eigen) uit[k] = eigen[k]; return uit; }
   function knopVerstuur(tekst) { return '<button class="knop" id="verstuur" type="submit">' + (tekst || 'Verstuur') + ' <span class="pijl">' + Q.ICOON.pijl + '</span></button>'; }
-  // Krimpt de vraag stap voor stap tot alles zonder scrollen op het scherm past.
   function pas() {
     scherm.className = '';
     for (var k = 1; k <= 4 && document.documentElement.scrollHeight > window.innerHeight + 1; k++) scherm.classList.add('k' + k);
   }
   window.addEventListener('resize', function () { if (scherm.querySelector('.speelveld')) pas(); });
 
+  function pasGeheugenVeld(i) {
+    var v = V[i], veld = $('veld');
+    if (!v || !veld || !Q.isGeheugen(i)) return;
+    var w = totaal - over;
+    if (w >= Q.KIJK + Q.WACHT) {
+      if ($('vraagtekst')) $('vraagtekst').textContent = v.vraag2;
+      if (v.type === 'boodschappen') boodschappen(i, v);
+      else emoji(i, v);
+      pas();
+    } else if (w >= Q.KIJK) {
+      veld.innerHTML = '<div class="even">' + Q.ICOON.klok + '<span>Even onthouden…</span></div>';
+      pas();
+    }
+  }
+
+  function pasTijd() {
+    if (idx < 0 || idx >= V.length || mijnAntwoord(idx) !== undefined) return;
+    if (Q.overzichtRonde(idx) || eind) return;
+    var v = V[idx];
+    if (sub === 'antwoord_foto' || (Q.heeftFragment(v) && sub !== 'vraag')) return;
+
+    if (over <= 0 && !pauze) {
+      om[idx] = true;
+      tijdOm();
+      return;
+    }
+
+    if (over > 0) {
+      delete om[idx];
+      if (!scherm.querySelector('.speelveld')) {
+        getoond = null;
+        teken();
+        return;
+      }
+      tekenKlok();
+      pasGeheugenVeld(idx);
+    }
+  }
+
   /* ---------- Schermen ---------- */
   function teken() {
-    var sleutel = [naam, idx, sub, eind, mijnAntwoord(idx) !== undefined].join('|');
-    if (sleutel === getoond && !Q.overzichtRonde(idx)) return; // niet opnieuw tekenen terwijl iemand typt of tikt
+    var sleutel = [naam, idx, sub, eind, mijnAntwoord(idx) !== undefined, !!om[idx]].join('|');
+    if (sleutel === getoond && !Q.overzichtRonde(idx)) return;
     getoond = sleutel;
     stop();
     if (eind) return afgelopen();
@@ -221,7 +258,7 @@ button.teg:active { transform: scale(.95); }
 
   function naamScherm() {
     toon('<form class="midden" id="f" novalidate>' +
-      '<span class="chip">Kerstquiz 2026</span>' +
+      '<span class="chip">Kerstquiz</span>' +
       '<h1>Doe mee met de <em>kerstquiz</em></h1>' +
       '<label for="naam">Hoe heet je?</label>' +
       '<input class="veld" id="naam" type="text" maxlength="20" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" placeholder="Je naam">' +
@@ -243,7 +280,14 @@ button.teg:active { transform: scale(.95); }
       '<p class="sub">Kijk naar het grote scherm.<br>De quiz begint zo.</p>' +
       '<span class="puls" aria-hidden="true"><i></i><i></i><i></i></span>' +
       '<button class="link" id="anders" type="button">Andere naam kiezen</button></div>');
-    $('anders').onclick = function () { bewaar(''); teken(); };
+    $('anders').onclick = function () {
+      var oudeNaam = naam;
+      if (oudeNaam) socket.emit('verwijder-deelnemer', oudeNaam);
+      bewaar('');
+      eigen = {};
+      getoond = null;
+      teken();
+    };
   }
 
   function kijk(titel, tekst, icoon) {
@@ -254,14 +298,15 @@ button.teg:active { transform: scale(.95); }
   /* ---------- Vraag ---------- */
   function kopVraag(v) {
     return '<div class="voortgang"><span>Ronde ' + v.r + ' · <b>vraag ' + v.nr + ' van ' + R[v.r].aantal + '</b></span>' +
-      '<span class="klok" id="klok">' + Q.ICOON.klok + '<span id="sec">' + over + '</span></span></div>' +
+      '<span class="klok" id="klok">' + Q.ICOON.klok + '<span id="sec">' + Math.max(over, 0) + (pauze ? ' (pauze)' : '') + '</span></span></div>' +
       '<div class="balk" id="balk"><i id="vul"></i></div>';
   }
   function zetVeld(html) { $('veld').innerHTML = html; }
 
   function vraag() {
-    var i = idx, v = V[i], geheugen = Q.isGeheugen(i);
-    totaal = Q.tijd(i); over = totaal;
+    var i = idx, v = V[i];
+    if (typeof totaal !== 'number' || totaal <= 0) totaal = Q.tijd(i);
+    if (typeof over !== 'number') over = totaal;
     toon(kopVraag(v) + '<h2 class="vraagtekst" id="vraagtekst">' + esc(v.vraag) + '</h2><div class="speelveld" id="veld"></div>');
 
     if (v.type === 'boodschappen') kijkLijst(v);
@@ -272,32 +317,24 @@ button.teg:active { transform: scale(.95); }
     else if (v.type === 'keuze') keuze(i, v);
     else invullen(i, v);
     pas();
-
-    tik = setInterval(function () {
-      over--; tekenKlok();
-      if (geheugen) {
-        var w = totaal - over;
-        if (w === Q.KIJK) { zetVeld('<div class="even">' + Q.ICOON.klok + '<span>Even onthouden…</span></div>'); pas(); }
-        else if (w === Q.KIJK + Q.WACHT) { $('vraagtekst').textContent = v.vraag2; if (v.type === 'boodschappen') boodschappen(i, v); else emoji(i, v); pas(); }
-      }
-      if (over <= 0) { stop(); tijdOm(); }
-    }, 1000);
+    pasGeheugenVeld(i);
     tekenKlok();
   }
   function tekenKlok() {
     var s = $('sec'); if (!s) return;
-    s.textContent = Math.max(over, 0);
-    $('vul').style.transform = 'scaleX(' + Math.max(over, 0) / totaal + ')';
-    $('klok').classList.toggle('krap', over <= 5);
-    $('balk').classList.toggle('krap', over <= 5);
+    var nuOver = Math.max(over, 0);
+    s.textContent = nuOver + (pauze ? ' (pauze)' : '');
+    $('vul').style.transform = 'scaleX(' + (nuOver / (totaal || 1)) + ')';
+    $('klok').classList.toggle('krap', nuOver <= 5);
+    $('balk').classList.toggle('krap', nuOver <= 5);
   }
   function verstuur(i, antw) {
+    if (om[i] || (over <= 0 && !pauze)) return;
     eigen[i] = antw;
     socket.emit('sla-antwoord op', { naam: naam, vraagIndex: i, antwoord: antw });
     teken();
   }
 
-  // Meerkeuze: A-D, waar/niet waar, of een rij losse letters.
   function keuze(i, v) {
     if (v.opties[0].length === 1) {
       zetVeld('<p class="uitleg">Tik de letter aan die er niet bij hoort.</p><div class="tegels" style="--kol:' + (v.opties.length > 6 ? 4 : 3) + '">' +
@@ -311,7 +348,6 @@ button.teg:active { transform: scale(.95); }
     scherm.querySelectorAll('[data-n]').forEach(function (k) { k.onclick = function () { verstuur(i, v.opties[+k.dataset.n]); }; });
   }
 
-  // Open vraag: woord of getal typen.
   function invullen(i, v) {
     var getal = v.type === 'getal';
     zetVeld((v.emo ? '<div class="groot-emoji" aria-hidden="true">' + esc(v.emo) + '</div>' : '') +
@@ -319,7 +355,6 @@ button.teg:active { transform: scale(.95); }
       '<form class="open" id="f" novalidate><label class="sr" for="inv">Je antwoord</label>' +
       '<input class="veld" id="inv" type="text" ' + (getal ? 'inputmode="numeric" pattern="[0-9]*" placeholder="Typ een getal"' : 'autocapitalize="sentences" placeholder="Typ je antwoord"') + ' maxlength="60" autocomplete="off" enterkeyhint="send">' +
       '<p class="fout" id="fout" role="alert"></p>' + knopVerstuur() + '</form>');
-    // Net als in het origineel: bij een getal alleen cijfers.
     if (getal) $('inv').oninput = function () { this.value = this.value.replace(/[^0-9]/g, ''); };
     $('f').onsubmit = function (e) {
       e.preventDefault();
@@ -329,7 +364,6 @@ button.teg:active { transform: scale(.95); }
     };
   }
 
-  // Volgorde: tik de vier antwoorden aan in de goede volgorde. Nog een keer tikken haalt een keuze weg.
   function volgorde(i, v) {
     var gekozen = [];
     zetVeld('<p class="uitleg">Tik ze aan in de juiste volgorde. De <b>eerste</b> tik je als eerste aan.</p>' +
@@ -351,7 +385,6 @@ button.teg:active { transform: scale(.95); }
     bij();
   }
 
-  // Groepen: tik steeds 3 woorden aan die bij elkaar horen. De eerste 3 zijn groep 1, enzovoort.
   function groepen(i, v) {
     var gekozen = [];
     zetVeld('<p class="uitleg" id="uitleg"></p><div class="tegels" style="--kol:3">' + v.opties.map(function (w, n) {
@@ -378,7 +411,6 @@ button.teg:active { transform: scale(.95); }
     bij();
   }
 
-  // Boodschappen: eerst kijken, daarna de lijst in de goede volgorde aantikken.
   function kijkLijst(v) {
     zetVeld('<p class="uitleg">Onthoud de volgorde. Straks tik je ze op volgorde aan.</p><div class="tegels" style="--kol:2;grid-auto-flow:column;grid-template-rows:repeat(4,auto)">' +
       v.lijst.map(function (t, n) { return '<div class="teg rij kijk"><span class="nr">' + (n + 1) + '</span>' + esc(t) + '</div>'; }).join('') + '</div>');
@@ -403,7 +435,6 @@ button.teg:active { transform: scale(.95); }
     bij();
   }
 
-  // Anagram: tik de letters aan in de goede volgorde.
   function anagram(i, v) {
     var gekozen = [], L = v.letters;
     zetVeld('<div class="vakjes" id="vakjes" style="--kol:' + L.length + '" aria-live="polite"></div>' +
@@ -423,7 +454,6 @@ button.teg:active { transform: scale(.95); }
     bij();
   }
 
-  // Emoji-geheugen: eerst 12 bekijken, daarna de 4 nieuwe aanwijzen.
   function kijkEmoji(v) {
     zetVeld('<p class="uitleg">Onthoud deze 12. Straks komen er 4 bij.</p><div class="tegels" style="--kol:4">' +
       v.em12.map(function (e) { return '<div class="teg emo kijk">' + e + '</div>'; }).join('') + '</div>');
@@ -493,25 +523,69 @@ button.teg:active { transform: scale(.95); }
   }
 
   /* ---------- Server ---------- */
-  function zet(raw) { var p = Q.lees(raw); idx = p.i; sub = p.sub; }
+  function zet(raw) {
+    var p = Q.lees(raw);
+    if (p.i !== idx) {
+      delete om[p.i];
+      if (p.i >= 0 && p.i < V.length) {
+        totaal = Q.tijd(p.i);
+        over = totaal;
+      }
+    }
+    idx = p.i;
+    sub = p.sub;
+  }
+
   socket.on('update-status', function (d) {
-    zet(d.huidigeVraagIndex); eind = !!d.toonEindstand;
+    var vorigeIdx = idx;
+    zet(d.huidigeVraagIndex);
+    eind = !!d.toonEindstand;
     if (d.alleAntwoorden) alle = d.alleAntwoorden;
     if (d.actieveDeelnemers) spelers = d.actieveDeelnemers;
-    // Demo: na verversen opnieuw aanmelden. Op de echte server blijft dat zoals het origineel.
-    if (DEMO && naam && (d.actieveDeelnemers || []).indexOf(naam) === -1) socket.emit('registreer-deelnemer', naam);
+    if (typeof d.pauze === 'boolean') pauze = d.pauze;
+    if (typeof d.totaal === 'number' && d.totaal > 0) totaal = d.totaal;
+    if (typeof d.over === 'number') {
+      over = d.over;
+      if (over > 0) delete om[idx];
+    } else if (vorigeIdx !== idx && idx >= 0 && idx < V.length) {
+      totaal = Q.tijd(idx);
+      over = totaal;
+    }
+
+    if (naam && (d.actieveDeelnemers || []).indexOf(naam) === -1) {
+      socket.emit('registreer-deelnemer', naam);
+    }
+    getoond = null;
+    teken();
+    pasTijd();
+  });
+
+  socket.on('zet-vraag', function (raw) {
+    zet(raw);
+    eind = false;
+    pauze = false;
+    getoond = null;
     teken();
   });
-  socket.on('zet-vraag', function (raw) { zet(raw); eind = false; getoond = null; teken(); });
+
+  socket.on('sync-tijd', function (d) {
+    if (!d) return;
+    if (typeof d.vraagIndex === 'number' && d.vraagIndex !== idx) return;
+    if (typeof d.pauze === 'boolean') pauze = d.pauze;
+    if (typeof d.totaal === 'number' && d.totaal > 0) totaal = d.totaal;
+    if (typeof d.over === 'number') over = d.over;
+    pasTijd();
+  });
+
   socket.on('update-ingezonden', function (d) { if (d.alleAntwoorden) alle = d.alleAntwoorden; });
   socket.on('update-deelnemers', function (l) { if (l) spelers = l; });
-  socket.on('quiz-gereset', function () { idx = -1; sub = null; eind = false; alle = {}; spelers = []; eigen = {}; om = {}; bewaar(''); getoond = null; teken(); });
+  socket.on('quiz-gereset', function () { idx = -1; sub = null; eind = false; alle = {}; spelers = []; eigen = {}; om = {}; pauze = false; over = Q.TIJD; totaal = Q.TIJD; bewaar(''); getoond = null; teken(); });
   socket.on('disconnect', function () { $('weg').hidden = false; });
   socket.on('connect', function () { $('weg').hidden = true; });
 
   $('wie').textContent = naam;
   teken();
-  if (DEMO) window.QRTEL = { zet: function (raw, n) { if (n) naam = n; zet(raw); eind = false; om = {}; eigen = {}; getoond = null; teken(); }, over: function (s) { over = s; } };
+  if (DEMO) window.QRTEL = { zet: function (raw, n) { if (n) naam = n; zet(raw); eind = false; om = {}; eigen = {}; getoond = null; teken(); }, over: function (s) { over = s; pasTijd(); } };
 })();
 </script>
 </body>
