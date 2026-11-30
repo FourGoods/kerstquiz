@@ -273,7 +273,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   <header class="kop">
     <img class="logo" src="elementen/algemeen/logo.svg" alt="Quizrondje">
     <div class="plek" id="plek"></div>
-    <div class="rechts"><span class="binnen" id="binnen" aria-live="polite"></span><span class="chip merk">Kerstquiz 2026</span><div class="timer" id="timer" role="timer" aria-label="Tijd over">
+    <div class="rechts"><span class="binnen" id="binnen" aria-live="polite"></span><span class="chip merk">Kerstquiz</span><div class="timer" id="timer" role="timer" aria-label="Tijd over">
       <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="baan" cx="50" cy="50" r="46"/><circle class="loop" id="loop" cx="50" cy="50" r="46"/></svg>
       <span id="tijd">45</span>
     </div></div>
@@ -307,9 +307,19 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   var ronde = 1;
   var spelers = [];
   var antwoorden = {};         // naam -> { vraagIndex: antwoord }
-  var over = 45, totaal = 45, tik = null, pauze = false, wacht = null, naTijd = null;
+  var over = 45, totaal = 45, tik = null, pauze = false, wacht = null;
   var beginRonde = 1;
   if (DEMO) { var mr = /[?&]ronde=(\d)/.exec(location.search); if (mr && R[+mr[1]]) beginRonde = +mr[1]; }
+
+  function zendTijdSync() {
+    if (fase !== 'vraag' && fase !== 'overzicht') return;
+    socket.emit('sync-tijd', {
+      vraagIndex: idx,
+      pauze: pauze,
+      over: Math.max(over, 0),
+      totaal: totaal
+    });
+  }
 
   /* ---------- Sneeuw ---------- */
   (function () {
@@ -388,8 +398,8 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     $('tel-tekst').textContent = spelers.length === 0 ? 'Wachten op de eerste speler' : spelers.length === 1 ? 'speler doet mee' : 'spelers doen mee';
     var max = 40, lobbyEl = $('lobby');
     lobbyEl.className = 'lobby' + (spelers.length > 20 ? ' vol' : spelers.length > 10 ? ' druk' : '');
-    // Opnieuw opbouwen als de lijst niet alleen langer is geworden (reset of andere volgorde).
-    var zelfdeBegin = getoondeNamen.every(function (n, i) { return spelers[i] === n; });
+    // Opnieuw opbouwen als de lijst niet alleen langer is geworden (reset, naamwissel of andere volgorde).
+    var zelfdeBegin = getoondeNamen.length <= spelers.length && getoondeNamen.every(function (n, i) { return spelers[i] === n; });
     if (!zelfdeBegin) { l.innerHTML = ''; r.innerHTML = ''; getoondeNamen = []; }
     [l, r].forEach(function (w) { var m = w.querySelector('.meer'); if (m) m.remove(); });
     spelers.slice(getoondeNamen.length, max).forEach(function (n) {
@@ -486,9 +496,11 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     toon(vraagHtml(v)); pas();
     vooraf(i);
     totaal = Q.tijd(i); over = totaal; tekenTimer(true); tekenBinnen();
+    zendTijdSync();
     tik = setInterval(function () {
       if (pauze) return;
       over--; tekenTimer();
+      zendTijdSync();
       if (Q.isGeheugen(i)) { var w = totaal - over; if (w === Q.KIJK) geheugen(i, 2); else if (w === Q.KIJK + Q.WACHT) geheugen(i, 3); }
       if (over <= 0) sluit('Tijd is om');
       else if (spelers.length && binnen() >= spelers.length) sluit('Iedereen is binnen');
@@ -507,8 +519,6 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     [v.antwBeeld, n && n.beeld].forEach(function (src) { if (src) { var b = new Image(); b.src = src; } });
   }
 
-  /* Passend maken: de vraag krimpt tot alles in de kolom past, de antwoorden staan 2 x 2 als de tekst dat toelaat
-     en de antwoordvakken groeien mee tot de kolom gevuld is. Kleinste tekst is 1.5rem. */
   function pas() {
     var vr = scherm.querySelector('.vraag'); if (!vr) return;
     var tekst = vr.querySelector('.tekst'), blok = vr.querySelector('.blok'), kop = $('kopvraag'), op = blok.querySelector('.opties'), cp = vr.querySelector('.couplet p');
@@ -526,9 +536,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     function kies(van, tot, regels) { for (o = van; o >= tot - .001; o -= .1) { zetOpties(); if (optiesPassen(regels)) return true; } return false; }
     blok.classList.remove('krap', 'zonder-hint');
     blok.style.removeProperty('--rij');
-    // Volgorde van proberen: 2 x 2 naast de letter, 2 x 2 met de letter erboven (naast een foto), en pas dan onder elkaar.
     var vormen = !op ? [''] : op.children.length === 4 ? (los ? ['', 'een'] : ['', 'stapel', 'een']) : ['', 'een'];
-    // Elke vorm proberen en de vorm kiezen waarbij de vraag het grootst kan blijven; bij gelijk spel wint 2 x 2.
     function zetVorm(vorm) {
       if (op) {
         op.classList.toggle('een', vorm === 'een'); op.classList.toggle('stapel', vorm === 'stapel');
@@ -546,7 +554,6 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
       if (!beste || (r.past && !beste.past) || (r.past === beste.past && (r.past ? r.k > beste.k + .25 : r.hoogte < beste.hoogte))) beste = r;
     });
     zetVorm(beste ? beste.vorm : vormen[vormen.length - 1]);
-    // Past het nog niet: eerst de antwoorden kleiner, dan minder lucht, dan de aanwijzing weg en als laatste de vraag kleiner.
     while (op && !past() && o > 1.5) { o -= .1; zetOpties(); }
     if (!past()) blok.classList.add('krap');
     if (!past()) blok.classList.add('zonder-hint');
@@ -602,7 +609,6 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     speelMedia(function () { if (fase === 'fragment' && idx === i) volgende(); });
     if (SNEL) straks(volgende, 0, 1200);
   }
-  // Start het fragment vanzelf. Lukt dat niet (de browser blokkeert geluid zonder klik), dan staat er een startknop.
   function speelMedia(klaar) {
     var m = $('media'), knop = $('speel'), plaat = knop.classList.contains('plaat');
     function start() { var p = m.play(); if (p && p.catch) p.catch(function () { if (!plaat) knop.hidden = false; }); }
@@ -651,13 +657,14 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
       '<div class="lijst' + (ro.aantal > 8 ? ' veel' : '') + '" style="--rijen:' + Math.ceil(ro.aantal / 2) + '">' + rijen + '</div></div>');
     pasOverzicht();
     totaal = SNEL ? 3 : Q.OVERZICHT; over = totaal; tekenTimer(true);
+    zendTijdSync();
     tik = setInterval(function () {
       if (pauze) return;
       over--; tekenTimer();
+      zendTijdSync();
       if (over <= 0) naOverzicht();
     }, 1000);
   }
-  // Lange antwoorden krimpen tot ze in hun rij passen; lukt dat niet, dan wijkt de vraagregel.
   function pasOverzicht() {
     var rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     Array.prototype.forEach.call(scherm.querySelectorAll('.lijst .rij'), function (rij) {
@@ -747,7 +754,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   document.addEventListener('click', function (e) { if (!bed.contains(e.target)) zetMenu(false); });
   function wisselPauze() {
     if (fase !== 'vraag' && fase !== 'overzicht') return;
-    pauze = !pauze; tekenPauze(); tekenBinnen();
+    pauze = !pauze; tekenPauze(); tekenBinnen(); zendTijdSync();
   }
   function volledig() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); }
   $('b-pauze').onclick = wisselPauze;
@@ -775,7 +782,6 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   }
   if (DEMO) {
     bots();
-    // De ene speler is beter dan de andere en heeft per ronde een goede of slechte dag, zodat de stand verschuift.
     var vorm = {};
     socket.on('zet-vraag', function (raw) {
       var p = Q.lees(raw), i = p.i, v = V[i];
@@ -790,7 +796,6 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
         }, straksMs);
       });
     });
-    // Alleen voor testen in de demo.
     window.QRHOST = { fase: function () { return fase; }, idx: function () { return idx; }, volgende: volgende, geheugen: geheugen, pauze: wisselPauze, ga: stuur, stand: stand, eind: einduitslag };
   }
 })();
