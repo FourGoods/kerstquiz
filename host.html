@@ -634,7 +634,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
       gain.connect(ctx.destination);
       osc.start(ctx.currentTime);
       osc.stop(ctx.currentTime + 0.4);
-      if (statusEl) statusEl.textContent = 'Testtoon gespeeld — hoor je hem? Dan staat het geluid aan.';
+      if (statusEl) statusEl.textContent = 'De testtoon is afgespeeld. Heb je deze gehoord? Dan staat het geluid aan. Niet gehoord? Probeer het dan opnieuw.';
       setTimeout(function () { ctx.close().catch(function () {}); }, 600);
     } catch (e) {
       if (statusEl) statusEl.textContent = 'Controleer het volume van je apparaat.';
