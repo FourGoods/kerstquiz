@@ -28,14 +28,14 @@
     {"r":2,"type":"keuze","vraag":"Wat is de titel van het volgende nummer dat vertaald is in het Nederlands?","opties":["A) It's the Most Wonderful Time of the Year","B) Rockin' Around the Christmas Tree","C) Feliz Navidad","D) Winter Wonderland"],"juist":"A) It's the Most Wonderful Time of the Year","couplet":"Er zijn feestjes om mensen te ontvangen\nMarshmallows om te roosteren\nEn kerstliedjes zingen in de sneeuw\nEr zullen enge spookverhalen zijn\nEn sprookjes over de glorie van\nKerstmissen lang, lang geleden"},
     {"r":2,"type":"keuze","vraag":"Wat is de titel van het volgende nummer dat vertaald is in het Nederlands?","opties":["A) Last Christmas","B) Santa Claus is coming to town","C) Frosty the Snowman","D) Jingle Bells"],"juist":"B) Santa Claus is coming to town","couplet":"Hij ziet je wanneer je slaapt\nHij weet wanneer je wakker bent\nHij weet of je slecht bent of goed\nDus wees goed in vredesnaam\n\nOh, je kan beter uitkijken\nJe kan beter niet huilen\nJe kan beter niet pruilen\nIk vertel je waarom"},
     {"r":2,"type":"volgorde","vraag":"Zet deze kersthits in volgorde.","opties":["A) Elvis Presley – Blue Christmas","B) Brenda Lee – Rockin’ Around the Christmas Tree","C) Wham! – Last Christmas","D) Mariah Carey – All I Want for Christmas Is You"],"juist":"A (1957) → B (1958) → C (1984) → D (1994)","beeld":"elementen/ronde_2/ronde2_vraag7_visueel_voorbeeld.png","volg":"ABCD"},
-    {"r":2,"type":"volgorde","vraag":"Zet deze kersthits in volgorde.","opties":["A) Elvis Presley – Blue Christmas","B) Brenda Lee – Rockin’ Around the Christmas Tree","C) Wham! – Last Christmas","D) Mariah Carey – All I Want for Christmas Is You"],"juist":"A (1957) → B (1958) → C (1984) → D (1994)","beeld":"elementen/ronde_2/ronde2_vraag7_visueel_voorbeeld.png","volg":"ABCD"},
+    {"r":2,"type":"volgorde","vraag":"Zet deze kersthits in volgorde.","opties":["A) Sia – Santa’s Coming for Us","B) Britney Spears – My Only Wish (This Year)","C) Justin Bieber – Mistletoe","D) Kelly Clarkson – Underneath the Tree"],"juist":"B (2000) → C (2011) → D (2013) → A (2017)","beeld":"elementen/ronde_2/ronde2_vraag8_visueel_voorbeeld.png","volg":"BCDA"},
     {"r":3,"type":"tekst","vraag":"Welk kerstobject zie je op deze close-up foto?","opties":[],"juist":"piek","beeld":"elementen/ronde_3/ronde3_vraag1_visueel_voorbeeld.jpg","antwBeeld":"elementen/ronde_3/ronde3_antwoord1_visueel_voorbeeld.jpg"},
     {"r":3,"type":"tekst","vraag":"Welk kerstobject zie je op deze close-up foto?","opties":[],"juist":"peperkoekmannetje","beeld":"elementen/ronde_3/ronde3_vraag2_visueel_voorbeeld.jpg","antwBeeld":"elementen/ronde_3/ronde3_antwoord2_visueel_voorbeeld.jpg"},
     {"r":3,"type":"tekst","vraag":"Welke celebrity zie je in de volgende kerstoufit? Vul voor- en achternaam in.","opties":[],"juist":"Emma Watson","beeld":"elementen/ronde_3/ronde3_vraag3_visueel_voorbeeld.jpg"},
     {"r":3,"type":"tekst","vraag":"Welke celebrity zie je in de volgende kerstoufit? Vul voor- en achternaam in.","opties":[],"juist":"John Legend","beeld":"elementen/ronde_3/ronde3_vraag4_visueel_voorbeeld.jpg"},
     {"r":3,"type":"keuze","vraag":"Glühwein is een warme wijn die vooral in Midden-Europa vlak voor kerst gedronken wordt op kerstmarkten. Benoem 3 kenmerkende ingrediënten.","opties":["A) Kaneel","B) Rode wijn","C) Kruidnagel","D) Rum"],"juist":"D) Rum","beeld":"elementen/ronde_3/ronde3_vraag5_visueel_voorbeeld.jpg"},
     {"r":3,"type":"keuze","vraag":"Kerststol is een traditioneel Nederlands kerstbrood dat al eeuwen gegeten wordt tijdens de feestdagen. Benoem 3 kenmerkende ingrediënten van een kerststol.","opties":["A) Marsepein","B) Amandelspijs","C) Sukade","D) Roomboter"],"juist":"A) Marsepein","beeld":"elementen/ronde_3/ronde3_vraag6_visueel_voorbeeld.jpg"},
-    {"r":3,"type":"getal","vraag":"Hoeveel kerstmanbaarden zie je op deze foto? Je mag er 15 vanaf zitten.","opties":[],"juist":"114","beeld":"elementen/ronde_3/ronde3_vraag7_visueel_voorbeeld.jpg"},
+    {"r":3,"type":"getal","vraag":"Hoeveel kerstmanbaarden zie je op deze foto? Je mag er 15 vanaf zitten.","opties":[],"juist":"141","beeld":"elementen/ronde_3/ronde3_vraag7_visueel_voorbeeld.jpg"},
     {"r":3,"type":"getal","vraag":"Hoeveel volgroeide kerstbomen zie je op deze foto? Je mag er 15 vanaf zitten.","opties":[],"juist":"103","beeld":"elementen/ronde_3/ronde3_vraag8_visueel_voorbeeld.jpg"},
     {"r":4,"type":"keuze","vraag":"Wat gebeurt er in het vervolg van het vorige fragment uit de kerstfilm A Christmas Carol?","opties":["A) Scrooge begint samen met Mrs. Dilber te zingen.","B) Scrooge begint boos tegen Mrs. Dilber te schreeuwen.","C) Scrooge begint samen met Mrs. Dilber te dansen.","D) Scrooge loopt boos weg."],"juist":"C) Scrooge begint samen met Mrs. Dilber te dansen.","video":"elementen/ronde_4/ronde4_vraag1_video_a_christmas_carol.mov","videoAntw":"elementen/ronde_4/ronde4_antwoord1_video_a_christmas_carol.mov","context":"Zorg ervoor dat het geluid aan staat en bekijk het volgende fragment."},
     {"r":4,"type":"keuze","vraag":"Wat gebeurt er in het vervolg van het vorige fragment uit de kerstfilm Home Alone?","opties":["A) Marv krijgt een zware zak over zijn hoofd.","B) Marv wordt geraakt door een vallende verfemmer.","C) Marv krijgt een lading veren in zijn gezicht.","D) Marv krijgt een emmer lijm over zich heen."],"juist":"C) Marv krijgt een lading veren in zijn gezicht.","video":"elementen/ronde_4/ronde4_vraag2_video_home_alone.mov","videoAntw":"elementen/ronde_4/ronde4_antwoord2_video_home_alone.mov","context":"Zorg ervoor dat het geluid aan staat en bekijk het volgende fragment."},
@@ -87,6 +87,27 @@
   });
   RONDES.forEach(function (r) { if (r) r.aantal = r.tot - r.van + 1; });
   var LAATSTE = RONDES.length - 1;
+
+  var MISTLETOE_VARIANTEN = [
+    'mistletoe',
+    'mistleto',
+    'misteltoe',
+    'mistle tow',
+    'mistletoh',
+    'mistletoee',
+    'mistletoew',
+    'mistelto'
+  ];
+
+  function mistletoeGoed(gegeven) {
+    var schoon = String(gegeven || '').trim().toLowerCase().replace(/^[.]+|[.]+$/g, '').replace(/\s+/g, ' ').trim();
+    if (!schoon) return false;
+    var zonderSpatie = schoon.replace(/\s+/g, '');
+    if (MISTLETOE_VARIANTEN.some(function (v) { return schoon === v || zonderSpatie === v.replace(/\s+/g, ''); })) {
+      return true;
+    }
+    return spelfout(schoon, 'mistletoe');
+  }
 
   function isGeheugen(i) { return i === 50 || i === 51 || i === 54 || i === 55; }
   function tijd(i) { return isGeheugen(i) ? TIJD_GEHEUGEN : TIJD; }
@@ -144,12 +165,12 @@
 
       case 8: return begint(a, 'd') || bevat(a, 'mariah carey');
       case 9: return begint(a, 'b') || bevat(a, 'wonderful christmastime');
-      case 10: return spelfout(a, 'mistletoe');
+      case 10: return mistletoeGoed(a);
       case 11: return spelfout(a, 'begun');
       case 12: return begint(a, 'a') || bevat(a, 'most wonderful time');
       case 13: return begint(a, 'b') || bevat(a, 'santa claus is coming');
       case 14: return letters(a) === 'abcd';
-      case 15: return letters(a) === 'abcd';
+      case 15: return letters(a) === 'bcda';
 
       case 16: return spelfout(a, 'piek') || spelfout(a, 'kerstpiek') || bevat(a, 'piek');
       case 17: return ['peperkoekman', 'peperkoekmannetje', 'peperkoek man', 'peperkoek mannetje'].some(function (o) { return spelfout(a, o); });
@@ -157,7 +178,7 @@
       case 19: return spelfout(a, 'John Legend');
       case 20: return begint(a, 'd') || bevat(a, 'rum');
       case 21: return begint(a, 'a') || bevat(a, 'marsepein');
-      case 22: return tussen(a, /[^0-9.-]/g, 114 - 15, 114 + 15);
+      case 22: return tussen(a, /[^0-9.-]/g, 141 - 15, 141 + 15);
       case 23: return tussen(a, /[^0-9.-]/g, 103 - 15, 103 + 15);
 
       case 24: return begint(a, 'c') || bevat(a, 'dansen');
@@ -254,7 +275,6 @@
   };
   function teken(t) { return ICOON[t] || esc(t); }
 
-  // Een voorbeeldantwoord in precies de vorm die de telefoon verstuurt (voor nagespeelde spelers en de controletest).
   function voorbeeld(i, goed) {
     var v = V[i];
     switch (v.type) {
@@ -274,31 +294,73 @@
     return '';
   }
 
-  /* ---------- Demo zonder server ----------
-     De host-tab speelt server. Deelnemer-tabs op hetzelfde apparaat koppelen via BroadcastChannel.
-     Vindt een deelnemer geen host, dan speelt hij de quiz alleen (autopiloot). */
   function maakServer(zendUit) {
-    var s = { idx: -1, eind: false, namen: [], antw: {} };
-    function status() { return { huidigeVraagIndex: s.idx, toonEindstand: s.eind, actieveDeelnemers: s.namen.slice(), alleAntwoorden: s.antw }; }
+    var s = { idx: -1, eind: false, tussenstandRonde: null, pauze: false, over: null, totaal: null, namen: [], antw: {} };
+    function status() {
+      return {
+        huidigeVraagIndex: s.idx,
+        toonEindstand: s.eind,
+        tussenstandRonde: s.tussenstandRonde,
+        pauze: s.pauze,
+        over: s.over,
+        totaal: s.totaal,
+        actieveDeelnemers: s.namen.slice(),
+        alleAntwoorden: s.antw
+      };
+    }
     var sv = {
       s: s, status: status,
       handel: function (ev, d) {
         if (ev === 'hallo') zendUit('update-status', status());
-        else if (ev === 'registreer-deelnemer') { if (d && s.namen.indexOf(d) === -1) s.namen.push(d); zendUit('update-deelnemers', s.namen.slice()); }
-        else if (ev === 'volgende-vraag') { s.idx = d; s.eind = false; zendUit('zet-vraag', d); }
+        else if (ev === 'registreer-deelnemer') {
+          if (d && s.namen.indexOf(d) === -1) s.namen.push(d);
+          zendUit('update-deelnemers', s.namen.slice());
+          zendUit('update-status', status());
+        }
+        else if (ev === 'verwijder-deelnemer') {
+          if (d) {
+            s.namen = s.namen.filter(function (n) { return n !== d; });
+            delete s.antw[d];
+          }
+          zendUit('update-deelnemers', s.namen.slice());
+          zendUit('update-status', status());
+        }
+        else if (ev === 'volgende-vraag') {
+          s.idx = d; s.eind = false; s.tussenstandRonde = null; s.pauze = false; s.over = null; s.totaal = null;
+          zendUit('zet-vraag', d);
+          zendUit('update-status', status());
+        }
+        else if (ev === 'toon-tussenstand') {
+          s.tussenstandRonde = d; s.eind = false; s.pauze = false;
+          zendUit('toon-tussenstand', d);
+          zendUit('update-status', status());
+        }
+        else if (ev === 'sync-tijd') {
+          if (d && typeof d === 'object') {
+            if (typeof d.pauze === 'boolean') s.pauze = d.pauze;
+            if (typeof d.over === 'number') s.over = d.over;
+            if (typeof d.totaal === 'number') s.totaal = d.totaal;
+          }
+          zendUit('sync-tijd', d);
+        }
         else if (ev === 'sla-antwoord op') {
           (s.antw[d.naam] = s.antw[d.naam] || {})[d.vraagIndex] = d.antwoord;
           var aantal = s.namen.filter(function (n) { return s.antw[n] && s.antw[n][d.vraagIndex] !== undefined; }).length;
           zendUit('update-ingezonden', { vraagIndex: d.vraagIndex, aantal: aantal, totaal: s.namen.length, alleAntwoorden: s.antw });
         }
-        else if (ev === 'toon-eindstand') { s.eind = true; zendUit('update-status', status()); }
-        else if (ev === 'reset-quiz') { s.idx = -1; s.eind = false; s.namen = []; s.antw = {}; zendUit('quiz-gereset'); }
+        else if (ev === 'toon-eindstand') {
+          s.eind = true; s.tussenstandRonde = null; s.idx = 999; s.pauze = false;
+          zendUit('update-status', status());
+        }
+        else if (ev === 'reset-quiz') {
+          s.idx = -1; s.eind = false; s.tussenstandRonde = null; s.pauze = false; s.over = null; s.totaal = null; s.namen = []; s.antw = {};
+          zendUit('quiz-gereset');
+        }
       }
     };
     return sv;
   }
 
-  // Alleen spelen zonder host: de vragen lopen vanzelf door, fragmenten worden overgeslagen.
   function autopiloot(sv) {
     var t = null, basis = sv.handel;
     function soloVorm(i) { return heeftFragment(V[i]) ? { index: i, subfase: 'vraag' } : i; }
