@@ -12,28 +12,96 @@ app.use(express.static(path.join(__dirname)));
 let actieveDeelnemers = [];
 let huidigeVraagIndex = -1;
 let toonEindstand = false;
-let quizAntwoorden = {}; 
+let quizAntwoorden = {};
 let ingediendeAntwoordenPerVraag = {};
+let vraagPauze = false;
+let vraagOver = null;
+let vraagTotaal = null;
+
+function broadcastTimerStatus() {
+    io.emit('sync-tijd', {
+        vraagIndex: huidigeVraagIndex,
+        pauze: vraagPauze,
+        over: vraagOver,
+        totaal: vraagTotaal
+    });
+}
 
 io.on('connection', (socket) => {
+    let gekoppeldeNaam = null;
+
     socket.emit('update-status', {
         huidigeVraagIndex,
         toonEindstand,
         actieveDeelnemers,
-        alleAntwoorden: quizAntwoorden
+        alleAntwoorden: quizAntwoorden,
+        pauze: vraagPauze,
+        over: vraagOver,
+        totaal: vraagTotaal
     });
 
     socket.on('registreer-deelnemer', (naam) => {
+        if (!naam) return;
+
+        // Als deze socket al eerder met een andere naam was geregistreerd, haal de oude naam weg
+        if (gekoppeldeNaam && gekoppeldeNaam !== naam) {
+            actieveDeelnemers = actieveDeelnemers.filter((n) => n !== gekoppeldeNaam);
+            delete quizAntwoorden[gekoppeldeNaam];
+            Object.keys(ingediendeAntwoordenPerVraag).forEach((vIdx) => {
+                ingediendeAntwoordenPerVraag[vIdx] = ingediendeAntwoordenPerVraag[vIdx].filter(
+                    (n) => n !== gekoppeldeNaam
+                );
+            });
+        }
+
+        gekoppeldeNaam = naam;
         if (!actieveDeelnemers.includes(naam)) {
             actieveDeelnemers.push(naam);
         }
+
         io.emit('update-deelnemers', actieveDeelnemers);
+        io.emit('update-status', {
+            huidigeVraagIndex,
+            toonEindstand,
+            actieveDeelnemers,
+            alleAntwoorden: quizAntwoorden,
+            pauze: vraagPauze,
+            over: vraagOver,
+            totaal: vraagTotaal
+        });
+    });
+
+    socket.on('verwijder-deelnemer', (oudeNaam) => {
+        if (!oudeNaam) return;
+        actieveDeelnemers = actieveDeelnemers.filter((n) => n !== oudeNaam);
+        delete quizAntwoorden[oudeNaam];
+        Object.keys(ingediendeAntwoordenPerVraag).forEach((vIdx) => {
+            ingediendeAntwoordenPerVraag[vIdx] = ingediendeAntwoordenPerVraag[vIdx].filter(
+                (n) => n !== oudeNaam
+            );
+        });
+        if (gekoppeldeNaam === oudeNaam) {
+            gekoppeldeNaam = null;
+        }
+        io.emit('update-deelnemers', actieveDeelnemers);
+        io.emit('update-status', {
+            huidigeVraagIndex,
+            toonEindstand,
+            actieveDeelnemers,
+            alleAntwoorden: quizAntwoorden,
+            pauze: vraagPauze,
+            over: vraagOver,
+            totaal: vraagTotaal
+        });
     });
 
     socket.on('volgende-vraag', (nieuweIndex) => {
         huidigeVraagIndex = nieuweIndex;
         toonEindstand = false;
-        
+        vraagPauze = false;
+        vraagOver = null;
+        vraagTotaal = null;
+
         // Zorg dat de inzendingen voor deze specifieke nieuwe vraag gegarandeerd leeg zijn!
         ingediendeAntwoordenPerVraag[huidigeVraagIndex] = [];
 
@@ -42,7 +110,10 @@ io.on('connection', (socket) => {
             huidigeVraagIndex,
             toonEindstand,
             actieveDeelnemers,
-            alleAntwoorden: quizAntwoorden
+            alleAntwoorden: quizAntwoorden,
+            pauze: vraagPauze,
+            over: vraagOver,
+            totaal: vraagTotaal
         });
 
         // Stuur direct een schone 0-telling naar de host
@@ -54,14 +125,28 @@ io.on('connection', (socket) => {
         });
     });
 
+    socket.on('sync-tijd', (data) => {
+        if (!data || typeof data !== 'object') return;
+        if (typeof data.pauze === 'boolean') vraagPauze = data.pauze;
+        if (typeof data.over === 'number') vraagOver = data.over;
+        if (typeof data.totaal === 'number') vraagTotaal = data.totaal;
+        broadcastTimerStatus();
+    });
+
     socket.on('toon-eindstand', () => {
         toonEindstand = true;
         huidigeVraagIndex = 999;
+        vraagPauze = false;
+        vraagOver = null;
+        vraagTotaal = null;
         io.emit('update-status', {
             huidigeVraagIndex,
             toonEindstand,
             actieveDeelnemers,
-            alleAntwoorden: quizAntwoorden
+            alleAntwoorden: quizAntwoorden,
+            pauze: vraagPauze,
+            over: vraagOver,
+            totaal: vraagTotaal
         });
     });
 
@@ -90,6 +175,10 @@ io.on('connection', (socket) => {
         actieveDeelnemers = [];
         quizAntwoorden = {};
         ingediendeAntwoordenPerVraag = {};
+        vraagPauze = false;
+        vraagOver = null;
+        vraagTotaal = null;
+        gekoppeldeNaam = null;
         io.emit('quiz-gereset');
     });
 });
