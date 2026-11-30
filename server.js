@@ -12,11 +12,25 @@ app.use(express.static(path.join(__dirname)));
 let actieveDeelnemers = [];
 let huidigeVraagIndex = -1;
 let toonEindstand = false;
+let tussenstandRonde = null;
 let quizAntwoorden = {};
 let ingediendeAntwoordenPerVraag = {};
 let vraagPauze = false;
 let vraagOver = null;
 let vraagTotaal = null;
+
+function huidigeStatusPayload() {
+    return {
+        huidigeVraagIndex,
+        toonEindstand,
+        tussenstandRonde,
+        actieveDeelnemers,
+        alleAntwoorden: quizAntwoorden,
+        pauze: vraagPauze,
+        over: vraagOver,
+        totaal: vraagTotaal
+    };
+}
 
 function broadcastTimerStatus() {
     io.emit('sync-tijd', {
@@ -30,20 +44,11 @@ function broadcastTimerStatus() {
 io.on('connection', (socket) => {
     let gekoppeldeNaam = null;
 
-    socket.emit('update-status', {
-        huidigeVraagIndex,
-        toonEindstand,
-        actieveDeelnemers,
-        alleAntwoorden: quizAntwoorden,
-        pauze: vraagPauze,
-        over: vraagOver,
-        totaal: vraagTotaal
-    });
+    socket.emit('update-status', huidigeStatusPayload());
 
     socket.on('registreer-deelnemer', (naam) => {
         if (!naam) return;
 
-        // Als deze socket al eerder met een andere naam was geregistreerd, haal de oude naam weg
         if (gekoppeldeNaam && gekoppeldeNaam !== naam) {
             actieveDeelnemers = actieveDeelnemers.filter((n) => n !== gekoppeldeNaam);
             delete quizAntwoorden[gekoppeldeNaam];
@@ -60,15 +65,7 @@ io.on('connection', (socket) => {
         }
 
         io.emit('update-deelnemers', actieveDeelnemers);
-        io.emit('update-status', {
-            huidigeVraagIndex,
-            toonEindstand,
-            actieveDeelnemers,
-            alleAntwoorden: quizAntwoorden,
-            pauze: vraagPauze,
-            over: vraagOver,
-            totaal: vraagTotaal
-        });
+        io.emit('update-status', huidigeStatusPayload());
     });
 
     socket.on('verwijder-deelnemer', (oudeNaam) => {
@@ -84,45 +81,36 @@ io.on('connection', (socket) => {
             gekoppeldeNaam = null;
         }
         io.emit('update-deelnemers', actieveDeelnemers);
-        io.emit('update-status', {
-            huidigeVraagIndex,
-            toonEindstand,
-            actieveDeelnemers,
-            alleAntwoorden: quizAntwoorden,
-            pauze: vraagPauze,
-            over: vraagOver,
-            totaal: vraagTotaal
-        });
+        io.emit('update-status', huidigeStatusPayload());
     });
 
     socket.on('volgende-vraag', (nieuweIndex) => {
         huidigeVraagIndex = nieuweIndex;
         toonEindstand = false;
+        tussenstandRonde = null;
         vraagPauze = false;
         vraagOver = null;
         vraagTotaal = null;
 
-        // Zorg dat de inzendingen voor deze specifieke nieuwe vraag gegarandeerd leeg zijn!
         ingediendeAntwoordenPerVraag[huidigeVraagIndex] = [];
 
         io.emit('zet-vraag', huidigeVraagIndex);
-        io.emit('update-status', {
-            huidigeVraagIndex,
-            toonEindstand,
-            actieveDeelnemers,
-            alleAntwoorden: quizAntwoorden,
-            pauze: vraagPauze,
-            over: vraagOver,
-            totaal: vraagTotaal
-        });
+        io.emit('update-status', huidigeStatusPayload());
 
-        // Stuur direct een schone 0-telling naar de host
         io.emit('update-ingezonden', {
             vraagIndex: huidigeVraagIndex,
             aantal: 0,
             totaal: actieveDeelnemers.length,
             alleAntwoorden: quizAntwoorden
         });
+    });
+
+    socket.on('toon-tussenstand', (rondeNr) => {
+        toonEindstand = false;
+        tussenstandRonde = rondeNr;
+        vraagPauze = false;
+        io.emit('toon-tussenstand', rondeNr);
+        io.emit('update-status', huidigeStatusPayload());
     });
 
     socket.on('sync-tijd', (data) => {
@@ -135,19 +123,12 @@ io.on('connection', (socket) => {
 
     socket.on('toon-eindstand', () => {
         toonEindstand = true;
+        tussenstandRonde = null;
         huidigeVraagIndex = 999;
         vraagPauze = false;
         vraagOver = null;
         vraagTotaal = null;
-        io.emit('update-status', {
-            huidigeVraagIndex,
-            toonEindstand,
-            actieveDeelnemers,
-            alleAntwoorden: quizAntwoorden,
-            pauze: vraagPauze,
-            over: vraagOver,
-            totaal: vraagTotaal
-        });
+        io.emit('update-status', huidigeStatusPayload());
     });
 
     socket.on('sla-antwoord op', ({ naam, vraagIndex, antwoord }) => {
@@ -172,6 +153,7 @@ io.on('connection', (socket) => {
     socket.on('reset-quiz', () => {
         huidigeVraagIndex = -1;
         toonEindstand = false;
+        tussenstandRonde = null;
         actieveDeelnemers = [];
         quizAntwoorden = {};
         ingediendeAntwoordenPerVraag = {};
