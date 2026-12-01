@@ -7,7 +7,7 @@
   'use strict';
 
   var TIJD = 45, TIJD_GEHEUGEN = 80; // seconden per vraag
-  var KIJK = 30, WACHT = 5;          // geheugenvragen: 30 s kijken, 5 s niets, daarna antwoorden
+  var KIJK = 30, WACHT = 5;          // geheugenvragen: 30 s kijken, 5 s niets, daarna 45 s antwoorden
   var OVERZICHT = 40;                // seconden dat het antwoordoverzicht blijft staan
   var SNEL = /[?&]snel\b/.test(location.search); // alleen voor testen: alles loopt versneld
 
@@ -33,8 +33,8 @@
     {"r":3,"type":"tekst","vraag":"Welk kerstobject zie je op deze close-up foto?","opties":[],"juist":"peperkoekmannetje","beeld":"elementen/ronde_3/ronde3_vraag2_visueel_voorbeeld.jpg","antwBeeld":"elementen/ronde_3/ronde3_antwoord2_visueel_voorbeeld.jpg"},
     {"r":3,"type":"tekst","vraag":"Welke celebrity zie je in de volgende kerstoufit? Vul voor- en achternaam in.","opties":[],"juist":"Emma Watson","beeld":"elementen/ronde_3/ronde3_vraag3_visueel_voorbeeld.jpg"},
     {"r":3,"type":"tekst","vraag":"Welke celebrity zie je in de volgende kerstoufit? Vul voor- en achternaam in.","opties":[],"juist":"John Legend","beeld":"elementen/ronde_3/ronde3_vraag4_visueel_voorbeeld.jpg"},
-    {"r":3,"type":"keuze","vraag":"Glühwein is een warme wijn die vooral in Midden-Europa vlak voor kerst gedronken wordt op kerstmarkten. Benoem 3 kenmerkende ingrediënten.","opties":["A) Kaneel","B) Rode wijn","C) Kruidnagel","D) Rum"],"juist":"D) Rum","beeld":"elementen/ronde_3/ronde3_vraag5_visueel_voorbeeld.jpg"},
-    {"r":3,"type":"keuze","vraag":"Kerststol is een traditioneel Nederlands kerstbrood dat al eeuwen gegeten wordt tijdens de feestdagen. Benoem 3 kenmerkende ingrediënten van een kerststol.","opties":["A) Marsepein","B) Amandelspijs","C) Sukade","D) Roomboter"],"juist":"A) Marsepein","beeld":"elementen/ronde_3/ronde3_vraag6_visueel_voorbeeld.jpg"},
+    {"r":3,"type":"keuze","vraag":"Glühwein is een warme wijn die vooral vlak voor kerst op Midden-Europese kerstmarkten wordt gedronken. Welk ingrediënt hoort hier niet traditioneel in?","opties":["A) Kaneel","B) Rode wijn","C) Kruidnagel","D) Rum"],"juist":"D) Rum","beeld":"elementen/ronde_3/ronde3_vraag5_visueel_voorbeeld.jpg"},
+    {"r":3,"type":"keuze","vraag":"Kerststol is een traditioneel Nederlands kerstbrood dat vaak tijdens de feestdagen wordt gegeten. Welk ingrediënt hoort hier niet traditioneel in?","opties":["A) Marsepein","B) Amandelspijs","C) Sukade","D) Roomboter"],"juist":"A) Marsepein","beeld":"elementen/ronde_3/ronde3_vraag6_visueel_voorbeeld.jpg"},
     {"r":3,"type":"getal","vraag":"Hoeveel kerstmanbaarden zie je op deze foto? Je mag er 15 vanaf zitten.","opties":[],"juist":"141","beeld":"elementen/ronde_3/ronde3_vraag7_visueel_voorbeeld.jpg"},
     {"r":3,"type":"getal","vraag":"Hoeveel volgroeide kerstbomen zie je op deze foto? Je mag er 15 vanaf zitten.","opties":[],"juist":"103","beeld":"elementen/ronde_3/ronde3_vraag8_visueel_voorbeeld.jpg"},
     {"r":4,"type":"keuze","vraag":"Wat gebeurt er in het vervolg van het vorige fragment uit de kerstfilm A Christmas Carol?","opties":["A) Scrooge begint samen met Mrs. Dilber te zingen.","B) Scrooge begint boos tegen Mrs. Dilber te schreeuwen.","C) Scrooge begint samen met Mrs. Dilber te dansen.","D) Scrooge loopt boos weg."],"juist":"C) Scrooge begint samen met Mrs. Dilber te dansen.","video":"elementen/ronde_4/ronde4_vraag1_video_a_christmas_carol.mov","videoAntw":"elementen/ronde_4/ronde4_antwoord1_video_a_christmas_carol.mov","context":"Zorg ervoor dat het geluid aan staat en bekijk het volgende fragment."},
@@ -63,8 +63,8 @@
     {"r":6,"type":"keuze","vraag":"In welk van deze landen valt Kerstmis midden in de zomer?","opties":["A) Canada","B) Mexico","C) Australië","D) Japan"],"juist":"C) Australië","beeld":"elementen/ronde_6/ronde6_vraag8_visueel_voorbeeld.jpg"},
     {"r":7,"type":"tekst","vraag":"Welk overeenkomstig woord kan voor deze 3 woorden worden geplaatst?","opties":["boom","stol","krans"],"juist":"Kerst"},
     {"r":7,"type":"tekst","vraag":"Welk overeenkomstig woord kan voor deze 3 woorden worden geplaatst?","opties":["pop","vlok","bal"],"juist":"Sneeuw"},
-    {"r":7,"type":"boodschappen","vraag":"Onthoud de volgorde van het volgende boodschappenlijstje:","opties":[],"juist":"1. Stokbrood, 2. Roomboter, 3. Champignons, 4. Champagne, 5. Gourmetvlees, 6. Aardappelen, 7. Glühwein, 8. Brie","lijst":["Stokbrood","Roomboter","Champignons","Champagne","Gourmetvlees","Aardappelen","Glühwein","Brie"],"schud":["Champagne","Brie","Stokbrood","Aardappelen","Roomboter","Glühwein","Champignons","Gourmetvlees"],"kort":"Stokbrood, Roomboter, Champignons, Champagne, Gourmetvlees, Aardappelen, Glühwein, Brie","vraag2":"Zet de boodschappen terug in de juiste volgorde (1 t/m 8):"},
-    {"r":7,"type":"boodschappen","vraag":"Onthoud de volgorde van het volgende boodschappenlijstje:","opties":[],"juist":"1. Kerststol, 2. Rollade, 3. Zalm, 4. Bladerdeeg, 5. Wijn, 6. Satésaus, 7. Krieltjes, 8. Komkommer","lijst":["Kerststol","Rollade","Zalm","Bladerdeeg","Wijn","Satésaus","Krieltjes","Komkommer"],"schud":["Bladerdeeg","Komkommer","Rollade","Krieltjes","Kerststol","Satésaus","Zalm","Wijn"],"kort":"Kerststol, Rollade, Zalm, Bladerdeeg, Wijn, Satésaus, Krieltjes, Komkommer","vraag2":"Zet de boodschappen terug in de juiste volgorde (1 t/m 8):"},
+    {"r":7,"type":"boodschappen","vraag":"Onthoud de volgorde van het volgende boodschappenlijstje (30 sec onthouden, even wachten, 45 sec antwoorden):","opties":[],"juist":"1. Stokbrood, 2. Roomboter, 3. Champignons, 4. Champagne, 5. Gourmetvlees, 6. Aardappelen, 7. Glühwein, 8. Brie","lijst":["Stokbrood","Roomboter","Champignons","Champagne","Gourmetvlees","Aardappelen","Glühwein","Brie"],"schud":["Champagne","Gourmetvlees","Brie","Aardappelen","Stokbrood","Glühwein","Roomboter","Champignons"],"kort":"Stokbrood, Roomboter, Champignons, Champagne, Gourmetvlees, Aardappelen, Glühwein, Brie","vraag2":"Zet de boodschappen terug in de juiste volgorde (1 t/m 8) — 45 sec om te antwoorden:"},
+    {"r":7,"type":"boodschappen","vraag":"Onthoud de volgorde van het volgende boodschappenlijstje (30 sec onthouden, even wachten, 45 sec antwoorden):","opties":[],"juist":"1. Kerststol, 2. Rollade, 3. Zalm, 4. Bladerdeeg, 5. Wijn, 6. Satésaus, 7. Krieltjes, 8. Komkommer","lijst":["Kerststol","Rollade","Zalm","Bladerdeeg","Wijn","Satésaus","Krieltjes","Komkommer"],"schud":["Bladerdeeg","Satésaus","Komkommer","Wijn","Rollade","Krieltjes","Kerststol","Zalm"],"kort":"Kerststol, Rollade, Zalm, Bladerdeeg, Wijn, Satésaus, Krieltjes, Komkommer","vraag2":"Zet de boodschappen terug in de juiste volgorde (1 t/m 8) — 45 sec om te antwoorden:"},
     {"r":7,"type":"anagram","vraag":"Zet de letters in de goede volgorde zodat het juiste woord ontstaat:","opties":[],"juist":"Mistletoe","letters":["T","E","M","L","I","E","S","T","O"]},
     {"r":7,"type":"anagram","vraag":"Zet de letters in de goede volgorde zodat het juiste woord ontstaat:","opties":[],"juist":"Arrenslee","letters":["R","E","S","E","N","A","L","E","R"]},
     {"r":7,"type":"emoticons_geheugen","vraag":"Onthoud goed welke 12 kerstemoticons je hieronder ziet!","opties":[],"juist":"🌟 🍷 🛷 🎶","em12":["🎄","⛄","🦌","🎁","🔔","🧦","🕯️","🍪","⭐","🎅","❄️","🎀"],"em16":["🎄","🌟","⛄","🍷","🦌","🎁","🔔","🧦","🛷","🕯️","🍪","⭐","🎅","❄️","🎀","🎶"],"nieuw":["🌟","🍷","🛷","🎶"],"vraag2":"Welke 4 emoticons zijn erbij gekomen?"},
@@ -76,7 +76,7 @@
     {"r":8,"type":"keuze","vraag":"Nederland staat bekend als handelsland. Maar klopt het dat Nederland op China na de grootste exporteur van kerstdecoratie ter wereld is?","opties":["Waar","Niet waar"],"juist":"Waar","beeld":"elementen/ronde_8/ronde8_vraag5_visueel_voorbeeld.jpg"},
     {"r":8,"type":"keuze","vraag":"Nederlanders ruilen hun eigen huiskamer rond Kerst graag in voor het buitenland. Oostenrijk klinkt als de ultieme kersthotspot, maar klopt het dat dit land ook écht onze nummer één bestemming is?","opties":["Waar","Niet waar"],"juist":"Niet waar","beeld":"elementen/ronde_8/ronde8_vraag6_visueel_voorbeeld.jpg"},
     {"r":8,"type":"getal","vraag":"Kerst is verreweg het populairste decemberfeest in Nederland. Maar hoeveel procent van de Nederlandse bevolking viert Kerst eigenlijk? Je mag er 5% vanaf zitten.","opties":[],"juist":"85%","beeld":"elementen/ronde_8/ronde8_vraag7_visueel_voorbeeld.jpg"},
-    {"r":8,"type":"getal","vraag":"De een vindt het pure kerstmagie, de ander een absolute kerstmisdaad. Hoeveel procent van de Nederlanders heeft de boom al staan vóór Sinterklaas?","opties":[],"juist":"25%","beeld":"elementen/ronde_8/ronde8_vraag8_visueel_voorbeeld.jpg"}
+    {"r":8,"type":"getal","vraag":"De een vindt het pure kerstmagie, de ander een absolute kerstmisdaad. Hoeveel procent van de Nederlanders heeft de boom al staan vóór Sinterklaas? Je mag er 5% vanaf zitten.","opties":[],"juist":"25%","beeld":"elementen/ronde_8/ronde8_vraag8_visueel_voorbeeld.jpg"}
   ]/*EINDE*/;
 
   var NAMEN = { 2: 'Muziekronde', 4: 'Filmronde', 6: 'Kerst wereldwijd', 7: 'Spelronde' };
@@ -102,6 +102,22 @@
     'mistelto'
   ];
 
+  var SINTERKLAAS_VARIANTEN = [
+    'sinterklaas',
+    'sint-nicolaas',
+    'sint nicolaas',
+    'sint nikolaas',
+    'sint-nikolaas'
+  ];
+
+  function sinterklaasGoed(gegeven) {
+    var schoon = String(gegeven || '').trim().toLowerCase().replace(/^[.]+|[.]+$/g, '').replace(/\s+/g, ' ').trim();
+    if (!schoon) return false;
+    return SINTERKLAAS_VARIANTEN.some(function (v) {
+      return schoon === v || spelfout(schoon, v);
+    });
+  }
+
   function mistletoeGoed(gegeven) {
     var schoon = String(gegeven || '').trim().toLowerCase().replace(/^[.]+|[.]+$/g, '').replace(/\s+/g, ' ').trim();
     if (!schoon) return false;
@@ -114,6 +130,13 @@
 
   function isGeheugen(i) { return i === 50 || i === 51 || i === 54 || i === 55; }
   function tijd(i) { return isGeheugen(i) ? TIJD_GEHEUGEN : TIJD; }
+  function geheugenWeergave(i, overSec, totSec) {
+    var tot = (typeof totSec === 'number' && totSec > 0) ? totSec : TIJD_GEHEUGEN;
+    var w = Math.max(0, tot - Math.max(0, overSec));
+    if (w < KIJK) return { sec: KIJK - w, max: KIJK, fase: 1 };
+    if (w < KIJK + WACHT) return { sec: KIJK + WACHT - w, max: WACHT, fase: 2 };
+    return { sec: Math.max(0, overSec), max: TIJD, fase: 3 };
+  }
   function heeftFragment(v) { return !!(v && (v.video || v.audio)); }
   // Zo start de host een vraag: met fragment eerst, anders gewoon de index.
   function startVorm(i) { return heeftFragment(V[i]) ? { index: i, subfase: 'fragment' } : i; }
@@ -150,7 +173,7 @@
   function begint(a, s) { return a.indexOf(s) === 0; }
   function bevat(a, s) { return a.indexOf(s) > -1; }
   function letters(a) { return a.replace(/[^a-z]/gi, '').toLowerCase(); }
-  function tussen(a, patroon, min, max) { var n = parseFloat(a.replace(patroon, '')); return !isNaN(n) && n >= min && n <= max; }
+  function tussen(a, patroon, min, max) { var n = parseFloat(a.replace(patroon, '').replace(',', '.')); return !isNaN(n) && n >= min && n <= max; }
 
   // Zelfde regels als isAntwoordJuistHost / isAntwoordJuistDeelnemer in origineel-v3.
   function isJuist(index, antw) {
@@ -160,7 +183,7 @@
       case 0: return begint(a, 'b') || bevat(a, 'duitsland');
       case 1: return begint(a, 'c') || a === '4';
       case 2: return begint(a, 'a') || bevat(a, 'mexico');
-      case 3: return spelfout(a, 'Sinterklaas');
+      case 3: return sinterklaasGoed(a);
       case 4: return a === '6' || bevat(a, 'zes');
       case 5: return spelfout(a, 'Drenthe');
       case 6: return bevat(a, 'waar') && !bevat(a, 'niet');
@@ -181,8 +204,8 @@
       case 19: return spelfout(a, 'John Legend');
       case 20: return begint(a, 'd') || bevat(a, 'rum');
       case 21: return begint(a, 'a') || bevat(a, 'marsepein');
-      case 22: return tussen(a, /[^0-9.-]/g, 141 - 15, 141 + 15);
-      case 23: return tussen(a, /[^0-9.-]/g, 103 - 15, 103 + 15);
+      case 22: return tussen(a, /[^0-9.,-]/g, 141 - 15, 141 + 15);
+      case 23: return tussen(a, /[^0-9.,-]/g, 103 - 15, 103 + 15);
 
       case 24: return begint(a, 'c') || bevat(a, 'dansen');
       case 25: return begint(a, 'c') || bevat(a, 'veren');
@@ -221,13 +244,13 @@
       case 55: return emojiGoed(antw, ['🥂', '🧣', '👼', '🎺']);
 
       case 56: var n1 = parseFloat(a.replace(/[^0-9.]/g, '')); if (n1 < 100) n1 = n1 * 1000000; return !isNaN(n1) && n1 >= 2250000 && n1 <= 2750000;
-      case 57: return tussen(a, /[^0-9.]/g, 300, 350);
+      case 57: return tussen(a, /[^0-9.,]/g, 300, 350);
       case 58: return letters(a) === 'bdca';
       case 59: return letters(a) === 'dbac';
       case 60: return bevat(a, 'waar') && !bevat(a, 'niet');
       case 61: return bevat(a, 'niet waar');
-      case 62: return tussen(a, /[^0-9.]/g, 80, 90);
-      case 63: return tussen(a, /[^0-9.]/g, 20, 30);
+      case 62: return tussen(a, /[^0-9.,]/g, 80, 90);
+      case 63: return tussen(a, /[^0-9.,]/g, 20, 30);
     }
     return false;
   }
@@ -420,7 +443,7 @@
 
   window.QR = {
     V: V, RONDES: RONDES, LAATSTE: LAATSTE, TIJD: TIJD, KIJK: KIJK, WACHT: WACHT, OVERZICHT: OVERZICHT, SNEL: SNEL,
-    tijd: tijd, isGeheugen: isGeheugen, heeftFragment: heeftFragment, startVorm: startVorm, lees: lees, overzichtRonde: overzichtRonde,
+    tijd: tijd, geheugenWeergave: geheugenWeergave, isGeheugen: isGeheugen, heeftFragment: heeftFragment, startVorm: startVorm, lees: lees, overzichtRonde: overzichtRonde,
     isJuist: isJuist, punten: punten, ranglijst: ranglijst, voorbeeld: voorbeeld,
     kaal: kaal, esc: esc, juistTekst: juistTekst, antwoordTekst: antwoordTekst, optieStijl: optieStijl, teken: teken, ICOON: ICOON, verbind: verbind
   };
