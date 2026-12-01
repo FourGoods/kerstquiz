@@ -113,11 +113,11 @@ button.teg:active { transform: scale(.95); }
 .teg.gekozen .nr { background: var(--op-geel); color: var(--geel-licht); box-shadow: none; }
 .teg.g1 { background: var(--geel); color: var(--op-geel); } .teg.g2 { background: var(--b); color: #fff; } .teg.g3 { background: var(--c); color: #fff; }
 .teg .hoek { position: absolute; top: 4px; right: 5px; font: 800 12px/1 var(--font-kop); opacity: .8; }
-.teg:disabled { opacity: .3; }
+.teg.gekozen-letter { opacity: .35; background: rgba(239, 196, 84, .22); color: var(--geel-licht); }
 .teg.kijk { cursor: default; }
 .vakjes { display: grid; grid-template-columns: repeat(var(--kol, 9), minmax(0, 1fr)); gap: 4px; margin-bottom: 14px; }
 .vakjes span { display: grid; place-items: center; height: 44px; border-radius: 9px; background: #0f1026; box-shadow: 0 0 0 2px rgba(255, 255, 255, .2) inset; font: 800 20px/1 var(--font-kop); }
-.vakjes span.vol { box-shadow: 0 0 0 2px var(--geel) inset; color: var(--geel); }
+.vakjes span.vol { box-shadow: 0 0 0 2px var(--geel) inset; color: var(--geel); cursor: pointer; }
 .even { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-size: 18px; font-weight: 700; color: var(--zacht); }
 .even .icoon { width: 56px; height: 56px; color: var(--geel); }
 
@@ -207,13 +207,13 @@ button.teg:active { transform: scale(.95); }
   function pasGeheugenVeld(i) {
     var v = V[i], veld = $('veld');
     if (!v || !veld || !Q.isGeheugen(i)) return;
-    var w = totaal - over;
-    if (w >= Q.KIJK + Q.WACHT) {
+    var gw = Q.geheugenWeergave(i, over, totaal);
+    if (gw.fase === 3) {
       if ($('vraagtekst')) $('vraagtekst').textContent = v.vraag2;
       if (v.type === 'boodschappen') boodschappen(i, v);
       else emoji(i, v);
       pas();
-    } else if (w >= Q.KIJK) {
+    } else if (gw.fase === 2) {
       veld.innerHTML = '<div class="even">' + Q.ICOON.klok + '<span>Even onthouden…</span></div>';
       pas();
     }
@@ -309,8 +309,13 @@ button.teg:active { transform: scale(.95); }
   }
 
   function kopVraag(v) {
+    var nuSec = Math.max(over, 0);
+    if (Q.isGeheugen(idx)) {
+      var gw = Q.geheugenWeergave(idx, over, totaal);
+      nuSec = gw.sec;
+    }
     return '<div class="voortgang"><span>Ronde ' + v.r + ' · <b>vraag ' + v.nr + ' van ' + R[v.r].aantal + '</b></span>' +
-      '<span class="klok" id="klok">' + Q.ICOON.klok + '<span id="sec">' + Math.max(over, 0) + (pauze ? ' (pauze)' : '') + '</span></span></div>' +
+      '<span class="klok" id="klok">' + Q.ICOON.klok + '<span id="sec">' + nuSec + (pauze ? ' (pauze)' : '') + '</span></span></div>' +
       '<div class="balk" id="balk"><i id="vul"></i></div>';
   }
   function zetVeld(html) { $('veld').innerHTML = html; }
@@ -334,9 +339,14 @@ button.teg:active { transform: scale(.95); }
   }
   function tekenKlok() {
     var s = $('sec'); if (!s) return;
-    var nuOver = Math.max(over, 0);
+    var nuOver = Math.max(over, 0), nuMax = totaal || 1;
+    if (Q.isGeheugen(idx)) {
+      var gw = Q.geheugenWeergave(idx, over, totaal);
+      nuOver = gw.sec;
+      nuMax = gw.max || 1;
+    }
     s.textContent = nuOver + (pauze ? ' (pauze)' : '');
-    $('vul').style.transform = 'scaleX(' + (nuOver / (totaal || 1)) + ')';
+    $('vul').style.transform = 'scaleX(' + (nuOver / nuMax) + ')';
     $('klok').classList.toggle('krap', nuOver <= 5);
     $('balk').classList.toggle('krap', nuOver <= 5);
   }
@@ -424,7 +434,7 @@ button.teg:active { transform: scale(.95); }
   }
 
   function kijkLijst(v) {
-    zetVeld('<p class="uitleg">Onthoud de volgorde. Straks tik je ze op volgorde aan.</p><div class="tegels" style="--kol:2;grid-auto-flow:column;grid-template-rows:repeat(4,auto)">' +
+    zetVeld('<p class="uitleg">30 sec onthouden · even wachten · 45 sec antwoorden.</p><div class="tegels" style="--kol:2;grid-auto-flow:column;grid-template-rows:repeat(4,auto)">' +
       v.lijst.map(function (t, n) { return '<div class="teg rij kijk"><span class="nr">' + (n + 1) + '</span>' + esc(t) + '</div>'; }).join('') + '</div>');
   }
   function boodschappen(i, v) {
@@ -438,7 +448,7 @@ button.teg:active { transform: scale(.95); }
         var p = gekozen.indexOf(+k.dataset.n);
         k.classList.toggle('gekozen', p > -1); k.setAttribute('aria-pressed', p > -1); k.querySelector('.nr').textContent = p > -1 ? p + 1 : '';
       });
-      $('uitleg').innerHTML = gekozen.length === 8 ? 'Klaar? Verstuur je lijstje.' : 'Tik de boodschappen aan in de juiste volgorde. <b>Nummer ' + (gekozen.length + 1) + ' van 8</b>';
+      $('uitleg').innerHTML = gekozen.length === 8 ? 'Klaar? Verstuur je lijstje.' : 'Tik de boodschappen aan in de juiste volgorde (45 sec). <b>Nummer ' + (gekozen.length + 1) + ' van 8</b>';
       stuurKnop.disabled = gekozen.length < 8; $('terug').disabled = !gekozen.length;
     }
     knoppen.forEach(function (k) { k.onclick = function () { var n = +k.dataset.n, p = gekozen.indexOf(n); if (p > -1) gekozen.splice(p, 1); else gekozen.push(n); bij(); }; });
@@ -450,17 +460,38 @@ button.teg:active { transform: scale(.95); }
   function anagram(i, v) {
     var gekozen = [], L = v.letters;
     zetVeld('<div class="vakjes" id="vakjes" style="--kol:' + L.length + '" aria-live="polite"></div>' +
-      '<div class="tegels" style="--kol:5">' + L.map(function (l, n) { return '<button class="teg letter" type="button" data-n="' + n + '">' + esc(l) + '</button>'; }).join('') + '</div>' +
+      '<div class="tegels" style="--kol:5">' + L.map(function (l, n) { return '<button class="teg letter" type="button" data-n="' + n + '" aria-pressed="false">' + esc(l) + '</button>'; }).join('') + '</div>' +
       '<div class="onderaan"><button class="rondknop" id="terug" type="button" aria-label="Laatste letter weghalen">' + Q.ICOON.wis + '</button>' + knopVerstuur() + '</div>');
-    var knoppen = scherm.querySelectorAll('.teg'), stuurKnop = $('verstuur');
+    var knoppen = scherm.querySelectorAll('.teg'), stuurKnop = $('verstuur'), vakjesEl = $('vakjes');
+    function verwijderPos(pos) {
+      if (pos < 0 || pos >= gekozen.length) return;
+      gekozen.splice(pos, 1);
+      bij();
+    }
     function bij() {
       var s = '';
-      for (var n = 0; n < L.length; n++) s += '<span class="' + (n < gekozen.length ? 'vol' : '') + '">' + (n < gekozen.length ? esc(L[gekozen[n]]) : '') + '</span>';
-      $('vakjes').innerHTML = s;
-      knoppen.forEach(function (k) { k.disabled = gekozen.indexOf(+k.dataset.n) > -1; });
+      for (var n = 0; n < L.length; n++) {
+        var gevuld = n < gekozen.length;
+        s += '<span class="' + (gevuld ? 'vol' : '') + '"' + (gevuld ? ' data-pos="' + n + '" title="Tik om terug te zetten"' : '') + '>' + (gevuld ? esc(L[gekozen[n]]) : '') + '</span>';
+      }
+      vakjesEl.innerHTML = s;
+      vakjesEl.querySelectorAll('span.vol').forEach(function (sp) {
+        sp.onclick = function () { verwijderPos(+sp.dataset.pos); };
+      });
+      knoppen.forEach(function (k) {
+        var isGekozen = gekozen.indexOf(+k.dataset.n) > -1;
+        k.classList.toggle('gekozen-letter', isGekozen);
+        k.setAttribute('aria-pressed', isGekozen);
+      });
       stuurKnop.disabled = gekozen.length < L.length; $('terug').disabled = !gekozen.length;
     }
-    knoppen.forEach(function (k) { k.onclick = function () { gekozen.push(+k.dataset.n); bij(); }; });
+    knoppen.forEach(function (k) {
+      k.onclick = function () {
+        var n = +k.dataset.n, p = gekozen.indexOf(n);
+        if (p > -1) verwijderPos(p);
+        else if (gekozen.length < L.length) { gekozen.push(n); bij(); }
+      };
+    });
     $('terug').onclick = function () { gekozen.pop(); bij(); };
     stuurKnop.onclick = function () { if (gekozen.length === L.length) verstuur(i, gekozen.map(function (n) { return L[n]; }).join('')); };
     bij();
