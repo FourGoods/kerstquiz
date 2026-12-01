@@ -110,6 +110,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 .vraag.los .tekst { width: 100%; max-width: 84rem; text-align: center; }
 .blok { display: flex; flex-direction: column; gap: 2.2rem; }
 .blok h1 { font-size: 3.2rem; line-height: 1.14; font-weight: 700; }
+.blok h1:empty { display: none; }
 .opties { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: left; }
 .opties.een { grid-template-columns: 1fr; }
 .opties.stapel .optie { flex-direction: column; align-items: flex-start; justify-content: center; gap: .9rem; padding: 1.1rem 1.3rem; }
@@ -475,6 +476,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   }
   function vraagHtml(v) {
     var links = '', boven = '', onder = '', hint = '';
+    var initieleKop = v.type === 'emoticons_geheugen' ? '' : v.vraag;
     if (v.beeld) links = beeldHtml(v.beeld);
     else if (v.couplet) links = '<div class="beeld couplet"><p>' + esc(v.couplet).replace(/\n/g, '<br>') + '</p></div>';
     if (v.emo) boven = '<div class="emo">' + esc(v.emo) + '</div>';
@@ -487,7 +489,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     else if (v.opties.length) { onder = optiesHtml(v); if (v.type === 'volgorde') hint = 'Tik op je telefoon de juiste volgorde aan'; }
     else hint = v.type === 'getal' ? 'Typ je getal op je telefoon' : 'Typ je antwoord op je telefoon';
     return '<div class="vraag' + (links ? '' : ' los') + '">' + links +
-      '<div class="tekst"><div class="blok">' + boven + '<h1 id="kopvraag">' + esc(v.vraag) + '</h1>' + onder + (hint ? hintHtml(hint) : '') + '</div></div></div>';
+      '<div class="tekst"><div class="blok">' + boven + '<h1 id="kopvraag">' + esc(initieleKop) + '</h1>' + onder + (hint ? hintHtml(hint) : '') + '</div></div></div>';
   }
 
   function vraag(i) {
@@ -509,8 +511,13 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   }
   function geheugen(i, stap) {
     var v = V[i], vak = $('geheugen'), kop = $('kopvraag'); if (!vak || !kop) return;
-    if (stap === 2) vak.innerHTML = '<div class="even">' + Q.ICOON.klok + '<span>Even onthouden…</span></div>';
-    else { kop.textContent = v.vraag2; vak.innerHTML = v.schud ? lijstHtml(v.schud, false) : emojiHtml(v.em16); }
+    if (stap === 2) {
+      kop.textContent = '';
+      vak.innerHTML = '<div class="even">' + Q.ICOON.klok + '<span>Even onthouden…</span></div>';
+    } else {
+      kop.textContent = v.vraag2;
+      vak.innerHTML = v.schud ? lijstHtml(v.schud, false) : emojiHtml(v.em16);
+    }
     pas();
   }
   function vooraf(i) {
