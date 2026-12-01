@@ -149,9 +149,9 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 .fragment { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 1.4rem; }
 .film { position: relative; height: 100%; aspect-ratio: 16 / 9; max-width: 100%; border-radius: 1.8rem; overflow: hidden; background: #000; box-shadow: 0 0 0 .1rem var(--lijn), 0 3rem 6rem -3rem rgba(0, 0, 0, .9); }
 .film video { width: 100%; height: 100%; object-fit: contain; display: block; }
-.wacht-laag { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem; padding: 2rem; text-align: center; background: rgba(11, 12, 26, .82); backdrop-filter: blur(.4rem); }
+.wacht-laag { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4rem; padding: 2rem; text-align: center; background: rgba(11, 12, 26, .88); backdrop-filter: blur(.4rem); }
 .wacht-laag[hidden] { display: none; }
-.wacht-laag p { font-size: 2.2rem; font-weight: 700; color: var(--ink); max-width: 48rem; }
+.wacht-laag .luister-intro { padding: 2.4rem 3rem; max-width: 68rem; }
 .speelknop { position: relative; }
 .film .speelknop:not(.wacht-laag .speelknop) { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .speelknop[hidden] { display: none; }
@@ -606,7 +606,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   }
 
   function vraagtGeluidVooraf(i) {
-    return i === 10 || i === 11 || i === 28 || i === 29;
+    return i === 10 || i === 24;
   }
 
   function speelTestGeluid(statusEl) {
@@ -644,10 +644,20 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     if (v.video) {
       toon('<div class="fragment"><div class="film"><video id="media" src="' + encodeURI(v.video) + '" preload="auto" playsinline controls></video>' +
         (handmatig
-          ? '<div class="wacht-laag" id="wacht-laag"><p>' + Q.ICOON.geluid + ' Zet eerst het geluid aan. Klik op play als je klaar bent voor het fragment.</p>' +
-            '<button class="knop speelknop" id="speel" type="button">Speel fragment <span class="pijl">' + Q.ICOON.speel + '</span></button></div>'
+          ? '<div class="wacht-laag" id="wacht-laag"><div class="luister-intro">' +
+            '<div class="geluid-hint">' + Q.ICOON.geluid + '<span>Zet eerst het geluid aan</span></div>' +
+            '<p><strong>Luister goed</strong> en bekijk het volgende fragment. Zorg dat het geluid aanstaat.</p>' +
+            '<div class="luister-acties">' +
+              '<button class="testknop" id="test-geluid" type="button">' + Q.ICOON.geluid + '<span>Test geluid</span></button>' +
+              '<button class="knop speelknop" id="speel" type="button">Fragment afspelen <span class="pijl">' + Q.ICOON.speel + '</span></button>' +
+            '</div>' +
+            '<span class="test-status" id="test-status" aria-live="polite"></span>' +
+            '</div></div>'
           : '<button class="knop speelknop" id="speel" type="button" hidden>Start fragment <span class="pijl">' + Q.ICOON.speel + '</span></button>') +
         '</div><p class="context">' + Q.ICOON.geluid + '<span>' + esc(v.context) + '</span></p></div>');
+      if (handmatig && $('test-geluid')) {
+        $('test-geluid').onclick = function () { speelTestGeluid($('test-status')); };
+      }
     } else if (handmatig) {
       toon('<div class="luister">' +
         '<div class="luister-intro" id="luister-intro">' +
