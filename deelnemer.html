@@ -70,6 +70,7 @@ label { font-size: 15px; font-weight: 700; color: var(--zacht); }
 .balk i { display: block; height: 100%; border-radius: 99px; background: var(--geel); transform-origin: left; transition: transform 1s linear, background-color 300ms ease; }
 .balk.krap i { background: var(--rood); }
 .vraagtekst { font: 700 19px/1.3 var(--font-kop); letter-spacing: -0.01em; margin-bottom: 14px; }
+.vraagtekst:empty { display: none; }
 .uitleg { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--zacht); margin-bottom: 10px; }
 .uitleg b { color: var(--ink); }
 .speelveld { flex: 1; display: flex; flex-direction: column; min-height: 0; }
@@ -206,20 +207,23 @@ button.teg:active { transform: scale(.95); }
   }
 
   function pasGeheugenVeld(i) {
-    var v = V[i], veld = $('veld');
+    var v = V[i], veld = $('veld'), kopEl = $('vraagtekst');
     if (!v || !veld || !Q.isGeheugen(i)) return;
     var gw = Q.geheugenWeergave(i, over, totaal);
     var faseSleutel = i + ':' + gw.fase;
     if (actieveGeheugenFase === faseSleutel) return;
     actieveGeheugenFase = faseSleutel;
     if (gw.fase === 3) {
-      if ($('vraagtekst')) $('vraagtekst').textContent = v.vraag2;
+      if (kopEl) kopEl.textContent = v.vraag2;
       if (v.type === 'boodschappen') boodschappen(i, v);
       else emoji(i, v);
       pas();
     } else if (gw.fase === 2) {
+      if (kopEl) kopEl.textContent = '';
       veld.innerHTML = '<div class="even">' + Q.ICOON.klok + '<span>Even onthouden…</span></div>';
       pas();
+    } else {
+      if (kopEl) kopEl.textContent = v.type === 'boodschappen' ? v.vraag : '';
     }
   }
 
@@ -329,7 +333,8 @@ button.teg:active { transform: scale(.95); }
     actieveGeheugenFase = null;
     if (typeof totaal !== 'number' || totaal <= 0) totaal = Q.tijd(i);
     if (typeof over !== 'number') over = totaal;
-    toon(kopVraag(v) + '<h2 class="vraagtekst" id="vraagtekst">' + esc(v.vraag) + '</h2><div class="speelveld" id="veld"></div>');
+    var initieleTekst = v.type === 'emoticons_geheugen' ? '' : v.vraag;
+    toon(kopVraag(v) + '<h2 class="vraagtekst" id="vraagtekst">' + esc(initieleTekst) + '</h2><div class="speelveld" id="veld"></div>');
 
     if (v.type === 'boodschappen') { actieveGeheugenFase = i + ':1'; kijkLijst(v); }
     else if (v.type === 'emoticons_geheugen') { actieveGeheugenFase = i + ':1'; kijkEmoji(v); }
@@ -439,7 +444,7 @@ button.teg:active { transform: scale(.95); }
   }
 
   function kijkLijst(v) {
-    zetVeld('<p class="uitleg">30 sec onthouden · even wachten · 45 sec antwoorden.</p><div class="tegels" style="--kol:2;grid-auto-flow:column;grid-template-rows:repeat(4,auto)">' +
+    zetVeld('<div class="tegels" style="--kol:2;grid-auto-flow:column;grid-template-rows:repeat(4,auto)">' +
       v.lijst.map(function (t, n) { return '<div class="teg rij kijk"><span class="nr">' + (n + 1) + '</span>' + esc(t) + '</div>'; }).join('') + '</div>');
   }
   function boodschappen(i, v) {
@@ -453,7 +458,7 @@ button.teg:active { transform: scale(.95); }
         var p = gekozen.indexOf(+k.dataset.n);
         k.classList.toggle('gekozen', p > -1); k.setAttribute('aria-pressed', p > -1); k.querySelector('.nr').textContent = p > -1 ? p + 1 : '';
       });
-      $('uitleg').innerHTML = gekozen.length === 8 ? 'Klaar? Verstuur je lijstje.' : 'Tik de boodschappen aan in de juiste volgorde (45 sec). <b>Nummer ' + (gekozen.length + 1) + ' van 8</b>';
+      $('uitleg').innerHTML = gekozen.length === 8 ? 'Klaar? Verstuur je lijstje.' : 'Tik de boodschappen aan in de juiste volgorde van nummer 1 t/m 8.';
       stuurKnop.disabled = gekozen.length < 8; $('terug').disabled = !gekozen.length;
     }
     knoppen.forEach(function (k) { k.onclick = function () { var n = +k.dataset.n, p = gekozen.indexOf(n); if (p > -1) gekozen.splice(p, 1); else gekozen.push(n); bij(); }; });
@@ -503,7 +508,7 @@ button.teg:active { transform: scale(.95); }
   }
 
   function kijkEmoji(v) {
-    zetVeld('<p class="uitleg">Onthoud deze 12. Straks komen er 4 bij.</p><div class="tegels" style="--kol:4">' +
+    zetVeld('<div class="tegels" style="--kol:4">' +
       v.em12.map(function (e) { return '<div class="teg emo kijk">' + e + '</div>'; }).join('') + '</div>');
   }
   function emoji(i, v) {
