@@ -570,10 +570,16 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 
   function tekenTimer(direct) {
     var t = $('timer'), l = $('loop');
-    if (direct) { l.style.transition = 'none'; l.style.strokeDashoffset = 0; l.getBoundingClientRect(); l.style.transition = ''; }
-    else l.style.strokeDashoffset = 289 * (1 - Math.max(over, 0) / totaal);
-    $('tijd').textContent = Math.max(over, 0);
-    t.classList.toggle('krap', over <= 5);
+    var nuOver = Math.max(over, 0), nuMax = totaal || 1;
+    if (fase === 'vraag' && Q.isGeheugen(idx)) {
+      var gw = Q.geheugenWeergave(idx, over, totaal);
+      nuOver = gw.sec;
+      nuMax = gw.max || 1;
+    }
+    if (direct) { l.style.transition = 'none'; l.style.strokeDashoffset = 289 * (1 - nuOver / nuMax); l.getBoundingClientRect(); l.style.transition = ''; }
+    else l.style.strokeDashoffset = 289 * (1 - nuOver / nuMax);
+    $('tijd').textContent = nuOver;
+    t.classList.toggle('krap', nuOver <= 5);
   }
   function tekenPauze() {
     $('timer').classList.toggle('pauze', pauze);
