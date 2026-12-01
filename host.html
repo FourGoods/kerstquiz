@@ -476,7 +476,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   }
   function vraagHtml(v) {
     var links = '', boven = '', onder = '', hint = '';
-    var initieleKop = v.type === 'emoticons_geheugen' ? '' : v.vraag;
+    var initieleKop = v.vraag;
     if (v.beeld) links = beeldHtml(v.beeld);
     else if (v.couplet) links = '<div class="beeld couplet"><p>' + esc(v.couplet).replace(/\n/g, '<br>') + '</p></div>';
     if (v.emo) boven = '<div class="emo">' + esc(v.emo) + '</div>';
@@ -596,7 +596,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   function binnen() { return spelers.filter(function (n) { return antwoorden[n] && antwoorden[n][idx] !== undefined; }).length; }
   function tekenBinnen(melding) {
     if (fase !== 'vraag' && fase !== 'tijd') { binnenEl.innerHTML = ''; return; }
-    binnenEl.innerHTML = melding ? '<span class="melding">' + melding + '</span>' : pauze ? '<span class="melding">Pauze</span>'
+    binnenEl.innerHTML = melding ? '<span class="melding">' + melding + '</span>' : pauze ? ''
       : '<b>' + binnen() + '</b> van <b>' + spelers.length + '</b> binnen';
   }
   function sluit(melding) {
@@ -737,7 +737,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     zetPlek(v.r, 'Het antwoord', i);
     toon('<div class="fragment"><div class="film"><video id="media" src="' + encodeURI(v.videoAntw) + '" preload="auto" playsinline controls></video>' +
       '<button class="knop speelknop" id="speel" type="button" hidden>Start het hele fragment <span class="pijl">' + Q.ICOON.speel + '</span></button></div>' +
-      '<p class="context">' + Q.ICOON.vink + '<span>Het hele fragment. Juist: <b>' + esc(Q.juistTekst(v)) + '</b></span></p></div>');
+      '<p class="context">' + Q.ICOON.vink + '<span>Het hele fragment.</span></p></div>');
     speelMedia(function () { if (fase === 'onthul' && idx === i) verder(); });
     if (SNEL) straks(verder, 0, 1200);
   }
