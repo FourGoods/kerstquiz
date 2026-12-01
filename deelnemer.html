@@ -187,6 +187,7 @@ button.teg:active { transform: scale(.95); }
   var naam = '';
   try { if (/[?&]nieuw/.test(location.search)) localStorage.removeItem(SLEUTEL); naam = localStorage.getItem(SLEUTEL) || ''; } catch (e) {}
   var idx = -1, sub = null, eind = false, tussenstandRonde = null, alle = {}, spelers = [], eigen = {}, over = Q.TIJD, totaal = Q.TIJD, pauze = false, getoond = null, om = {};
+  var actieveGeheugenFase = null;
 
   function bewaar(n) { naam = n; try { n ? localStorage.setItem(SLEUTEL, n) : localStorage.removeItem(SLEUTEL); } catch (e) {} $('wie').textContent = n; }
   function toon(html) { scherm.className = ''; scherm.innerHTML = '<div class="in">' + html + '</div>'; window.scrollTo(0, 0); }
@@ -208,6 +209,9 @@ button.teg:active { transform: scale(.95); }
     var v = V[i], veld = $('veld');
     if (!v || !veld || !Q.isGeheugen(i)) return;
     var gw = Q.geheugenWeergave(i, over, totaal);
+    var faseSleutel = i + ':' + gw.fase;
+    if (actieveGeheugenFase === faseSleutel) return;
+    actieveGeheugenFase = faseSleutel;
     if (gw.fase === 3) {
       if ($('vraagtekst')) $('vraagtekst').textContent = v.vraag2;
       if (v.type === 'boodschappen') boodschappen(i, v);
@@ -322,12 +326,13 @@ button.teg:active { transform: scale(.95); }
 
   function vraag() {
     var i = idx, v = V[i];
+    actieveGeheugenFase = null;
     if (typeof totaal !== 'number' || totaal <= 0) totaal = Q.tijd(i);
     if (typeof over !== 'number') over = totaal;
     toon(kopVraag(v) + '<h2 class="vraagtekst" id="vraagtekst">' + esc(v.vraag) + '</h2><div class="speelveld" id="veld"></div>');
 
-    if (v.type === 'boodschappen') kijkLijst(v);
-    else if (v.type === 'emoticons_geheugen') kijkEmoji(v);
+    if (v.type === 'boodschappen') { actieveGeheugenFase = i + ':1'; kijkLijst(v); }
+    else if (v.type === 'emoticons_geheugen') { actieveGeheugenFase = i + ':1'; kijkEmoji(v); }
     else if (v.type === 'volgorde') volgorde(i, v);
     else if (v.type === 'groepen') groepen(i, v);
     else if (v.type === 'anagram') anagram(i, v);
@@ -590,6 +595,7 @@ button.teg:active { transform: scale(.95); }
     var p = Q.lees(raw);
     if (p.i !== idx) {
       delete om[p.i];
+      actieveGeheugenFase = null;
       if (p.i >= 0 && p.i < V.length) {
         totaal = Q.tijd(p.i);
         over = totaal;
@@ -663,7 +669,7 @@ button.teg:active { transform: scale(.95); }
       if (tussenstandRonde) { getoond = null; teken(); }
     }
   });
-  socket.on('quiz-gereset', function () { idx = -1; sub = null; eind = false; tussenstandRonde = null; alle = {}; spelers = []; eigen = {}; om = {}; pauze = false; over = Q.TIJD; totaal = Q.TIJD; bewaar(''); getoond = null; teken(); });
+  socket.on('quiz-gereset', function () { idx = -1; sub = null; eind = false; tussenstandRonde = null; alle = {}; spelers = []; eigen = {}; om = {}; pauze = false; over = Q.TIJD; totaal = Q.TIJD; actieveGeheugenFase = null; bewaar(''); getoond = null; teken(); });
   socket.on('disconnect', function () { $('weg').hidden = false; });
   socket.on('connect', function () { $('weg').hidden = true; });
 
