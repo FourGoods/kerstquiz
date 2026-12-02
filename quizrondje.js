@@ -79,7 +79,16 @@
     {"r":8,"type":"getal","vraag":"De een vindt het pure kerstmagie, de ander een absolute kerstmisdaad. Hoeveel procent van de Nederlanders heeft de boom al staan vóór Sinterklaas? Je mag er 5% vanaf zitten.","opties":[],"juist":"25%","beeld":"elementen/ronde_8/ronde8_vraag8_visueel_voorbeeld.jpg"}
   ]/*EINDE*/;
 
-  var NAMEN = { 2: 'Muziekronde', 4: 'Filmronde', 6: 'Kerst wereldwijd', 7: 'Spelronde' };
+  var NAMEN = {
+    1: 'Kennisronde',
+    2: 'Muziekronde',
+    3: 'Beeldronde',
+    4: 'Filmronde',
+    5: 'Puzzelronde',
+    6: 'Wereldwijde Ronde',
+    7: 'Spelronde',
+    8: 'Schattingsronde'
+  };
   var RONDES = [null];
   V.forEach(function (v, i) {
     var r = RONDES[v.r] || (RONDES[v.r] = { nr: v.r, van: i, tot: i, naam: NAMEN[v.r] || '' });
