@@ -208,7 +208,10 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 .lijst.veel .rij .nr { width: 3rem; height: 3rem; }
 .lijst.veel .rij { grid-template-columns: 3rem minmax(0, 1fr) auto; }
 
-.rang { display: grid; grid-template-rows: repeat(5, minmax(0, 6.6rem)); align-content: center; gap: .8rem; min-height: 0; }
+.rang { display: flex; flex-direction: column; gap: .8rem; min-height: 0; overflow-y: auto; padding-right: .6rem; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .28) transparent; }
+.rang::-webkit-scrollbar { width: .6rem; }
+.rang::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .28); border-radius: 99px; }
+.rang .r { flex: none; height: 6.6rem; }
 .rang .r { display: grid; grid-template-columns: 4rem minmax(0, 22rem) minmax(0, 1fr) 8rem 6.6rem; align-items: center; gap: 1.6rem; padding: 0 1.6rem 0 1rem; border-radius: 1.4rem; background: var(--kaart); box-shadow: 0 0 0 .1rem var(--lijn) inset; font-size: 2.5rem; font-weight: 700; min-height: 0; animation: in 520ms var(--ease) both; }
 .rang.eerste .r { grid-template-columns: 4rem minmax(0, 22rem) minmax(0, 1fr) 8rem; }
 .rang .p { display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--kaart-2); font: 800 2rem/1 var(--font-kop); color: var(--zacht); }
@@ -789,8 +792,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     var ro = R[r], gespeeld = ro.tot + 1;
     var nu = Q.ranglijst(spelers, antwoorden, ro.tot), eerder = {};
     if (r > 1) Q.ranglijst(spelers, antwoorden, R[r - 1].tot).forEach(function (s) { eerder[s.naam] = s.plaats; });
-    var top = nu.slice(0, 5);
-    var rijen = top.map(function (s, i) {
+    var rijen = nu.map(function (s, i) {
       var ver = '';
       if (r > 1) {
         var d = eerder[s.naam] - s.plaats;
@@ -804,7 +806,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     if (!nu.length) rijen = '<p class="rest">Er deden geen spelers mee.</p>';
     toon('<div class="stand"><div class="titelrij"><h1>Tussenstand na ronde ' + r + '</h1>' + knopPijl('Start ronde ' + (r + 1), 'door') + '</div>' +
       '<div class="rang' + (r === 1 ? ' eerste' : '') + '">' + rijen + '</div>' +
-      '<p class="rest">' + (nu.length > 5 ? 'En nog ' + (nu.length - 5) + ' spelers. Je eigen plek staat op je telefoon.' : '') + '</p></div>');
+      '<p class="rest"></p></div>');
     $('door').onclick = function () { if (fase === 'stand') intro(r + 1); };
     $('door').focus();
   }
