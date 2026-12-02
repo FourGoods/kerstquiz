@@ -151,7 +151,9 @@ button.teg:active { transform: scale(.95); }
 .onder .knop { margin-top: 14px; }
 
 /* Tussenstand op deelnemersscherm */
-.stand-lijst { list-style: none; padding: 0; margin: 12px 0 14px; display: grid; gap: 8px; }
+.stand-scherm { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.stand-lijst { list-style: none; flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 2px 2px 6px; margin: 12px 0 6px; display: flex; flex-direction: column; gap: 8px; }
+.stand-lijst .stand-rij { flex: none; }
 .stand-rij { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 14px; background: var(--kaart); box-shadow: 0 0 0 1px var(--lijn) inset; font-size: 16px; font-weight: 700; }
 .stand-rij.ik { background: linear-gradient(120deg, rgba(239, 196, 84, .22), var(--kaart) 80%); box-shadow: 0 0 0 1.5px rgba(239, 196, 84, .8) inset; }
 .stand-rij .nr { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--kaart-2); font: 800 15px/1 var(--font-kop); color: var(--zacht); }
@@ -552,8 +554,7 @@ button.teg:active { transform: scale(.95); }
     if (!ro) return wachten();
     var gespeeld = ro.tot + 1;
     var standData = mijnStand(ro.tot);
-    var top = standData.lijst.slice(0, 5);
-    var rijen = top.map(function (s) {
+    var rijen = standData.lijst.map(function (s) {
       var isIk = s.naam === naam;
       return '<li class="stand-rij' + (isIk ? ' ik' : '') + '">' +
         '<span class="nr">' + s.plaats + '</span>' +
@@ -561,7 +562,7 @@ button.teg:active { transform: scale(.95); }
         '<span class="pt">' + s.p + ' <small>/ ' + gespeeld + '</small></span>' +
         '</li>';
     }).join('');
-    toon('<div><span class="chip">Tussenstand · Ronde ' + r + '</span>' +
+    toon('<div class="stand-scherm"><span class="chip">Tussenstand · Ronde ' + r + (ro.naam ? ' · ' + esc(ro.naam) : '') + '</span>' +
       '<h1 style="margin-top:10px">Tussenstand na ronde ' + r + '</h1>' +
       '<div class="totaal" style="margin-top:12px"><div>Jouw score<b>' + standData.punten + ' van ' + gespeeld + '</b></div><div>Jouw plek<b>' + standData.plek + 'e van ' + standData.van + '</b></div></div>' +
       '<ol class="stand-lijst">' + rijen + '</ol>' +
