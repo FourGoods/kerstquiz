@@ -208,9 +208,11 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 .lijst.veel .rij .nr { width: 3rem; height: 3rem; }
 .lijst.veel .rij { grid-template-columns: 3rem minmax(0, 1fr) auto; }
 
-.rang { display: flex; flex-direction: column; gap: .8rem; min-height: 0; overflow-y: auto; padding-right: .6rem; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .28) transparent; }
-.rang::-webkit-scrollbar { width: .6rem; }
-.rang::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .28); border-radius: 99px; }
+.rang { display: flex; flex-direction: column; gap: .8rem; min-height: 0; overflow-y: scroll; padding-right: .8rem; scrollbar-width: auto; scrollbar-color: rgba(239, 196, 84, .65) rgba(255, 255, 255, .1); }
+.rang::-webkit-scrollbar { width: .85rem; }
+.rang::-webkit-scrollbar-track { background: rgba(255, 255, 255, .1); border-radius: 99px; }
+.rang::-webkit-scrollbar-thumb { background: rgba(239, 196, 84, .65); border-radius: 99px; border: 2px solid transparent; background-clip: content-box; }
+.rang::-webkit-scrollbar-thumb:hover { background: rgba(239, 196, 84, .9); background-clip: content-box; }
 .rang .r { flex: none; height: 6.6rem; }
 .rang .r { display: grid; grid-template-columns: 4rem minmax(0, 22rem) minmax(0, 1fr) 8rem 6.6rem; align-items: center; gap: 1.6rem; padding: 0 1.6rem 0 1rem; border-radius: 1.4rem; background: var(--kaart); box-shadow: 0 0 0 .1rem var(--lijn) inset; font-size: 2.5rem; font-weight: 700; min-height: 0; animation: in 520ms var(--ease) both; }
 .rang.eerste .r { grid-template-columns: 4rem minmax(0, 22rem) minmax(0, 1fr) 8rem; }
@@ -241,13 +243,18 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 @keyframes rijs { from { transform: scaleY(.05); } }
 .tree.een .blokje { background: linear-gradient(180deg, var(--geel-licht), var(--geel) 55%, var(--geel-diep)); color: var(--op-geel); box-shadow: 0 0 8rem rgba(239, 196, 84, .35); }
 .tree.een .wie strong { font-size: 3.4rem; color: var(--geel); }
-.zij { display: flex; flex-direction: column; justify-content: flex-end; gap: 1rem; min-width: 0; }
-.zij .r { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto; align-items: center; gap: 1.2rem; height: 5rem; padding: 0 1.4rem 0 .9rem; border-radius: 1.2rem; background: var(--kaart); box-shadow: 0 0 0 .1rem var(--lijn) inset; font-size: 2rem; font-weight: 700; animation: in 520ms var(--ease) both; }
+.zij { display: flex; flex-direction: column; justify-content: flex-end; gap: 1rem; min-width: 0; min-height: 0; height: 100%; }
+.zij-lijst { display: flex; flex-direction: column; gap: .8rem; min-height: 0; max-height: 100%; overflow-y: scroll; padding-right: .6rem; scrollbar-width: auto; scrollbar-color: rgba(239, 196, 84, .65) rgba(255, 255, 255, .1); }
+.zij-lijst::-webkit-scrollbar { width: .75rem; }
+.zij-lijst::-webkit-scrollbar-track { background: rgba(255, 255, 255, .1); border-radius: 99px; }
+.zij-lijst::-webkit-scrollbar-thumb { background: rgba(239, 196, 84, .65); border-radius: 99px; border: 2px solid transparent; background-clip: content-box; }
+.zij-lijst::-webkit-scrollbar-thumb:hover { background: rgba(239, 196, 84, .9); background-clip: content-box; }
+.zij .r { flex: none; display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto; align-items: center; gap: 1.2rem; height: 5rem; padding: 0 1.4rem 0 .9rem; border-radius: 1.2rem; background: var(--kaart); box-shadow: 0 0 0 .1rem var(--lijn) inset; font-size: 2rem; font-weight: 700; animation: in 520ms var(--ease) both; }
 .zij .r .p { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--kaart-2); font: 800 1.6rem/1 var(--font-kop); color: var(--zacht); }
 .zij .r .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .zij .r .sc { font-family: var(--font-kop); font-weight: 800; font-variant-numeric: tabular-nums; }
-.zij .meer { font-size: 1.5rem; font-weight: 600; color: var(--zacht); }
-.zij .site { margin-top: 1rem; padding: 1.6rem; border-radius: 1.4rem; background: linear-gradient(120deg, rgba(239, 196, 84, .22), var(--kaart) 80%); box-shadow: 0 0 0 .14rem rgba(239, 196, 84, .7) inset; }
+.zij .meer { flex: none; font-size: 1.5rem; font-weight: 600; color: var(--zacht); }
+.zij .site { flex: none; margin-top: .2rem; padding: 1.6rem; border-radius: 1.4rem; background: linear-gradient(120deg, rgba(239, 196, 84, .22), var(--kaart) 80%); box-shadow: 0 0 0 .14rem rgba(239, 196, 84, .7) inset; }
 .zij .site span { display: block; font-size: 1.5rem; font-weight: 600; color: var(--zacht); }
 .zij .site b { display: block; margin-top: .3rem; font: 800 2.6rem/1 var(--font-kop); color: var(--geel); }
 
@@ -819,13 +826,13 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
       if (!s) return '<div></div>';
       return '<div class="tree ' + (s.plaats === 1 ? 'een' : klas) + '" style="--h:' + h + 'rem;animation-delay:' + vertraging + 'ms"><div class="wie"><strong>' + esc(s.naam) + '</strong><span>' + s.p + ' van ' + V.length + ' goed</span></div><div class="blokje">' + s.plaats + '</div></div>';
     }
-    var zij = lijst.slice(3, 5).map(function (s, i) {
-      return '<div class="r" style="animation-delay:' + (1700 + i * 150) + 'ms"><span class="p">' + s.plaats + '</span><span class="nm">' + esc(s.naam) + '</span><span class="sc">' + s.p + '</span></div>';
+    var zij = lijst.slice(3).map(function (s, i) {
+      return '<div class="r" style="animation-delay:' + (1700 + Math.min(i, 6) * 120) + 'ms"><span class="p">' + s.plaats + '</span><span class="nm">' + esc(s.naam) + '</span><span class="sc">' + s.p + '</span></div>';
     }).join('');
     toon('<div class="eind"><div class="titelrij"><h1>' + (!lijst.length ? 'Dat was de kerstquiz' : lijst[1] && lijst[1].plaats === 1 ? 'En de winnaars zijn…' : 'En de winnaar is…') + '</h1></div>' +
       '<div class="onder"><div class="trap">' + tree(lijst[1], 'twee', 17, 700) + tree(lijst[0], 'een', 24, 1300) + tree(lijst[2], 'drie', 12, 200) + '</div>' +
-      '<div class="zij">' + zij + (lijst.length > 5 ? '<p class="meer">En nog ' + (lijst.length - 5) + ' spelers. Je eigen plek staat op je telefoon.</p>' : '') +
-      '<div class="site"><span>Ook zo’n quiz spelen?</span><b>quizrondje.nl</b></div></div></div></div>');
+      '<div class="zij">' + (zij ? '<div class="zij-lijst">' + zij + '</div>' : '') +
+      '<div class="site"><span>Nog zo’n quiz spelen?</span><b>quizrondje.nl</b></div></div></div></div>');
   }
 
   socket.on('update-status', function (d) {
