@@ -70,7 +70,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 .midden { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .lobby h1 { font-size: 4rem; line-height: 1; font-weight: 800; margin-bottom: 1.8rem; }
 .lobby h1 em { font-style: normal; color: var(--geel); }
-.qr-vak { width: 25.5rem; background: #fff; padding: 1.5rem; border-radius: 2.2rem; box-shadow: 0 0 0 .45rem rgba(239, 196, 84, .9), 0 0 8rem rgba(239, 196, 84, .25), 0 3rem 6rem -2rem rgba(0, 0, 0, .8); }
+.qr-vak { width: 25.5rem; margin: 1.2rem 0 1.4rem; background: #fff; padding: 1.5rem; border-radius: 2.2rem; box-shadow: 0 0 0 .45rem rgba(239, 196, 84, .9), 0 0 8rem rgba(239, 196, 84, .25), 0 3rem 6rem -2rem rgba(0, 0, 0, .8); }
 .qr-vak img, .qr-vak canvas { width: 100% !important; height: auto !important; display: block; }
 .onderrij { display: flex; align-items: center; justify-content: center; gap: 2.4rem; margin-top: 1.7rem; white-space: nowrap; }
 .teller { display: flex; align-items: baseline; gap: .7rem; font-size: 1.7rem; font-weight: 600; color: var(--zacht); }
@@ -345,8 +345,8 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     podium.dataset.fase = f;
     var sneeuw = f === 'lobby' || f === 'intro' || f === 'stand' || f === 'eind';
     if (sneeuw) podium.setAttribute('data-sneeuw', ''); else podium.removeAttribute('data-sneeuw');
-    podium.classList.toggle('klok', f === 'vraag' || f === 'tijd' || f === 'overzicht');
-    $('b-pauze').hidden = false;
+    podium.classList.toggle('klok', f === 'vraag' || f === 'tijd');
+    $('b-pauze').hidden = f === 'overzicht';
     $('b-volgende').hidden = f === 'lobby' || f === 'eind';
     if (f !== 'vraag' && f !== 'tijd') binnenEl.innerHTML = '';
     pauze = false; tekenPauze();
@@ -761,17 +761,11 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
         '<div class="mid"><div class="v">' + esc(V[i].vraag) + '</div><div class="j">' + esc(Q.juistTekst(V[i])) + '</div></div>' +
         '<div class="n"><b>' + hoeveelGoed(i) + ' / ' + spelers.length + '</b>goed</div></div>';
     }
-    toon('<div class="overzicht"><div class="titelrij"><h1>De antwoorden van ronde ' + r + '</h1></div>' +
+    toon('<div class="overzicht"><div class="titelrij"><h1>De antwoorden van ronde ' + r + '</h1>' + knopPijl(r < Q.LAATSTE ? 'Tussenstand' : 'Einduitslag', 'overzicht-door') + '</div>' +
       '<div class="lijst' + (ro.aantal > 8 ? ' veel' : '') + '" style="--rijen:' + Math.ceil(ro.aantal / 2) + '">' + rijen + '</div></div>');
     pasOverzicht();
-    totaal = SNEL ? 3 : Q.OVERZICHT; over = totaal; tekenTimer(true);
-    zendTijdSync();
-    tik = setInterval(function () {
-      if (pauze) return;
-      over--; tekenTimer();
-      zendTijdSync();
-      if (over <= 0) naOverzicht();
-    }, 1000);
+    $('overzicht-door').onclick = function () { if (fase === 'overzicht') naOverzicht(); };
+    $('overzicht-door').focus();
   }
   function pasOverzicht() {
     var rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -879,6 +873,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   }
 
   function wisselPauze() {
+    if (fase === 'overzicht') return;
     pauze = !pauze;
     tekenPauze();
     tekenBinnen();
