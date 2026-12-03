@@ -15,6 +15,7 @@ const DAG_MS = 24 * UUR_MS;
 const GELDIG_NA_AANKOOP_MS = 30 * DAG_MS;
 const SPEELDUUR_NA_OPENEN_MS = 48 * UUR_MS;
 
+// Tijdelijk in geheugen voor stap 1 & 2 (in stap 3 koppelen aan database of Persistent Disk)
 const kamers = new Map();
 
 function maakKamer({ code, rondes = 8, maxSpelers = 25, gekochtOp = Date.now() }) {
@@ -39,7 +40,7 @@ function maakKamer({ code, rondes = 8, maxSpelers = 25, gekochtOp = Date.now() }
   };
 }
 
-// Standaard testkamer zodat je direct met ?kamer=TEST2026 kunt testen
+// Standaard testkamer zodat je ?kamer=TEST2026 direct kunt openen
 kamers.set('TEST2026', maakKamer({ code: 'TEST2026', rondes: 8, maxSpelers: 25 }));
 
 function beoordeelKamer(kamer) {
@@ -72,7 +73,7 @@ function start48UursKlokIndienNodig(kamer) {
   }
 }
 
-function statusPayload(kamer) {
+function huidigeStatusPayload(kamer) {
   return {
     kamerCode: kamer.code,
     rondes: kamer.rondes,
@@ -143,8 +144,7 @@ io.on('connection', (socket) => {
   }
 
   let gekoppeldeNaam = null;
-
-  socket.emit('update-status', statusPayload(kamer));
+  socket.emit('update-status', huidigeStatusPayload(kamer));
 
   socket.on('registreer-deelnemer', (naam) => {
     const toegang = beoordeelKamer(kamer);
@@ -182,7 +182,7 @@ io.on('connection', (socket) => {
     }
 
     io.to(kamer.code).emit('update-deelnemers', kamer.actieveDeelnemers);
-    io.to(kamer.code).emit('update-status', statusPayload(kamer));
+    io.to(kamer.code).emit('update-status', huidigeStatusPayload(kamer));
   });
 
   socket.on('verwijder-deelnemer', (oudeNaam) => {
@@ -198,7 +198,7 @@ io.on('connection', (socket) => {
       gekoppeldeNaam = null;
     }
     io.to(kamer.code).emit('update-deelnemers', kamer.actieveDeelnemers);
-    io.to(kamer.code).emit('update-status', statusPayload(kamer));
+    io.to(kamer.code).emit('update-status', huidigeStatusPayload(kamer));
   });
 
   socket.on('volgende-vraag', (nieuweIndex) => {
@@ -219,7 +219,7 @@ io.on('connection', (socket) => {
     kamer.ingediendeAntwoordenPerVraag[kamer.huidigeVraagIndex] = [];
 
     io.to(kamer.code).emit('zet-vraag', kamer.huidigeVraagIndex);
-    io.to(kamer.code).emit('update-status', statusPayload(kamer));
+    io.to(kamer.code).emit('update-status', huidigeStatusPayload(kamer));
 
     io.to(kamer.code).emit('update-ingezonden', {
       vraagIndex: kamer.huidigeVraagIndex,
@@ -239,7 +239,7 @@ io.on('connection', (socket) => {
     kamer.tussenstandRonde = rondeNr;
     kamer.vraagPauze = false;
     io.to(kamer.code).emit('toon-tussenstand', rondeNr);
-    io.to(kamer.code).emit('update-status', statusPayload(kamer));
+    io.to(kamer.code).emit('update-status', huidigeStatusPayload(kamer));
   });
 
   socket.on('sync-tijd', (data) => {
@@ -257,7 +257,7 @@ io.on('connection', (socket) => {
     kamer.vraagPauze = false;
     kamer.vraagOver = null;
     kamer.vraagTotaal = null;
-    io.to(kamer.code).emit('update-status', statusPayload(kamer));
+    io.to(kamer.code).emit('update-status', huidigeStatusPayload(kamer));
   });
 
   socket.on('sla-antwoord op', ({ naam, vraagIndex, antwoord }) => {
@@ -290,7 +290,7 @@ io.on('connection', (socket) => {
       socket.emit('kamer-fout', { reden: toegang.reden, melding: toegang.melding });
       return;
     }
-    // gekochtOp, geldigTot, gestartOp en speelbaarTot blijven bewust behouden
+    // gekochtOp, geldigTot, gestartOp en speelbaarTot blijven bewust staan
     kamer.huidigeVraagIndex = -1;
     kamer.toonEindstand = false;
     kamer.tussenstandRonde = null;
