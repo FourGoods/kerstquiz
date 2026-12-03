@@ -7,165 +7,305 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
+app.use(express.json());
 app.use(express.static(path.join(__dirname)));
 
-let actieveDeelnemers = [];
-let huidigeVraagIndex = -1;
-let toonEindstand = false;
-let tussenstandRonde = null;
-let quizAntwoorden = {};
-let ingediendeAntwoordenPerVraag = {};
-let vraagPauze = false;
-let vraagOver = null;
-let vraagTotaal = null;
+const UUR_MS = 60 * 60 * 1000;
+const DAG_MS = 24 * UUR_MS;
+const GELDIG_NA_AANKOOP_MS = 30 * DAG_MS;
+const SPEELDUUR_NA_OPENEN_MS = 48 * UUR_MS;
 
-function huidigeStatusPayload() {
+const kamers = new Map();
+
+function maakKamer({ code, rondes = 8, maxSpelers = 25, gekochtOp = Date.now() }) {
+  const gekochtTs = Number(gekochtOp) || Date.now();
+  return {
+    code: String(code).trim().toUpperCase(),
+    rondes: Number(rondes) || 8,
+    maxSpelers: Number(maxSpelers) || 25,
+    gekochtOp: gekochtTs,
+    geldigTot: gekochtTs + GELDIG_NA_AANKOOP_MS,
+    gestartOp: null,
+    speelbaarTot: null,
+    actieveDeelnemers: [],
+    huidigeVraagIndex: -1,
+    toonEindstand: false,
+    tussenstandRonde: null,
+    quizAntwoorden: {},
+    ingediendeAntwoordenPerVraag: {},
+    vraagPauze: false,
+    vraagOver: null,
+    vraagTotaal: null
+  };
+}
+
+// Standaard testkamer zodat je direct met ?kamer=TEST2026 kunt testen
+kamers.set('TEST2026', maakKamer({ code: 'TEST2026', rondes: 8, maxSpelers: 25 }));
+
+function beoordeelKamer(kamer) {
+  const nu = Date.now();
+  if (!kamer) {
+    return { ok: false, reden: 'ongeldig', melding: 'Deze quizlink is ongeldig of niet gevonden.' };
+  }
+  if (nu > kamer.geldigTot) {
     return {
-        huidigeVraagIndex,
-        toonEindstand,
-        tussenstandRonde,
-        actieveDeelnemers,
-        alleAntwoorden: quizAntwoorden,
-        pauze: vraagPauze,
-        over: vraagOver,
-        totaal: vraagTotaal
+      ok: false,
+      reden: 'verlopen_30d',
+      melding: 'Deze quizlink is verlopen. De geldigheid van 30 dagen na aankoop is voorbij.'
     };
+  }
+  if (kamer.speelbaarTot !== null && nu > kamer.speelbaarTot) {
+    return {
+      ok: false,
+      reden: 'verlopen_48u',
+      melding: 'De speeltijd van 48 uur na het openen van de quiz is verstreken.'
+    };
+  }
+  return { ok: true, kamer };
 }
 
-function broadcastTimerStatus() {
-    io.emit('sync-tijd', {
-        vraagIndex: huidigeVraagIndex,
-        pauze: vraagPauze,
-        over: vraagOver,
-        totaal: vraagTotaal
-    });
+function start48UursKlokIndienNodig(kamer) {
+  if (kamer.gestartOp === null) {
+    const nu = Date.now();
+    kamer.gestartOp = nu;
+    kamer.speelbaarTot = nu + SPEELDUUR_NA_OPENEN_MS;
+  }
 }
+
+function statusPayload(kamer) {
+  return {
+    kamerCode: kamer.code,
+    rondes: kamer.rondes,
+    maxSpelers: kamer.maxSpelers,
+    gekochtOp: kamer.gekochtOp,
+    geldigTot: kamer.geldigTot,
+    gestartOp: kamer.gestartOp,
+    speelbaarTot: kamer.speelbaarTot,
+    huidigeVraagIndex: kamer.huidigeVraagIndex,
+    toonEindstand: kamer.toonEindstand,
+    tussenstandRonde: kamer.tussenstandRonde,
+    actieveDeelnemers: kamer.actieveDeelnemers,
+    alleAntwoorden: kamer.quizAntwoorden,
+    pauze: kamer.vraagPauze,
+    over: kamer.vraagOver,
+    totaal: kamer.vraagTotaal
+  };
+}
+
+function broadcastTimerStatus(kamer) {
+  io.to(kamer.code).emit('sync-tijd', {
+    vraagIndex: kamer.huidigeVraagIndex,
+    pauze: kamer.vraagPauze,
+    over: kamer.vraagOver,
+    totaal: kamer.vraagTotaal
+  });
+}
+
+// Endpoint voor WooCommerce (bij voltooide bestelling)
+app.post('/api/kamers', (req, res) => {
+  const secret = req.headers['x-quiz-secret'];
+  if (!process.env.QUIZ_API_SECRET || secret !== process.env.QUIZ_API_SECRET) {
+    return res.status(401).json({ ok: false, error: 'Unauthorized' });
+  }
+  const { code, rondes, maxSpelers, gekochtOp } = req.body || {};
+  if (!code) {
+    return res.status(400).json({ ok: false, error: 'code is verplicht' });
+  }
+  const kamer = maakKamer({ code, rondes, maxSpelers, gekochtOp });
+  kamers.set(kamer.code, kamer);
+
+  return res.json({
+    ok: true,
+    code: kamer.code,
+    rondes: kamer.rondes,
+    maxSpelers: kamer.maxSpelers,
+    geldigTot: kamer.geldigTot,
+    hostUrl: `https://kerstquiz.onrender.com/host.html?kamer=${encodeURIComponent(kamer.code)}`
+  });
+});
 
 io.on('connection', (socket) => {
-    let gekoppeldeNaam = null;
+  const kamerCode = String(socket.handshake.query.kamer || '').trim().toUpperCase();
+  const rol = socket.handshake.query.rol === 'host' ? 'host' : 'deelnemer';
 
-    socket.emit('update-status', huidigeStatusPayload());
+  const check = beoordeelKamer(kamers.get(kamerCode));
+  if (!check.ok) {
+    socket.emit('kamer-fout', { reden: check.reden, melding: check.melding });
+    socket.disconnect(true);
+    return;
+  }
 
-    socket.on('registreer-deelnemer', (naam) => {
-        if (!naam) return;
+  const kamer = check.kamer;
+  socket.join(kamer.code);
 
-        if (gekoppeldeNaam && gekoppeldeNaam !== naam) {
-            actieveDeelnemers = actieveDeelnemers.filter((n) => n !== gekoppeldeNaam);
-            delete quizAntwoorden[gekoppeldeNaam];
-            Object.keys(ingediendeAntwoordenPerVraag).forEach((vIdx) => {
-                ingediendeAntwoordenPerVraag[vIdx] = ingediendeAntwoordenPerVraag[vIdx].filter(
-                    (n) => n !== gekoppeldeNaam
-                );
-            });
-        }
+  if (rol === 'host') {
+    start48UursKlokIndienNodig(kamer);
+  }
 
-        gekoppeldeNaam = naam;
-        if (!actieveDeelnemers.includes(naam)) {
-            actieveDeelnemers.push(naam);
-        }
+  let gekoppeldeNaam = null;
 
-        io.emit('update-deelnemers', actieveDeelnemers);
-        io.emit('update-status', huidigeStatusPayload());
+  socket.emit('update-status', statusPayload(kamer));
+
+  socket.on('registreer-deelnemer', (naam) => {
+    const toegang = beoordeelKamer(kamer);
+    if (!toegang.ok) {
+      socket.emit('kamer-fout', { reden: toegang.reden, melding: toegang.melding });
+      return;
+    }
+    start48UursKlokIndienNodig(kamer);
+
+    const schoon = String(naam || '').trim().replace(/\s+/g, ' ');
+    if (!schoon) return;
+
+    if (gekoppeldeNaam && gekoppeldeNaam !== schoon) {
+      kamer.actieveDeelnemers = kamer.actieveDeelnemers.filter((n) => n !== gekoppeldeNaam);
+      delete kamer.quizAntwoorden[gekoppeldeNaam];
+      Object.keys(kamer.ingediendeAntwoordenPerVraag).forEach((vIdx) => {
+        kamer.ingediendeAntwoordenPerVraag[vIdx] = kamer.ingediendeAntwoordenPerVraag[vIdx].filter(
+          (n) => n !== gekoppeldeNaam
+        );
+      });
+    }
+
+    const isNieuw = !kamer.actieveDeelnemers.includes(schoon);
+    if (isNieuw && kamer.actieveDeelnemers.length >= kamer.maxSpelers) {
+      socket.emit('kamer-vol', {
+        maxSpelers: kamer.maxSpelers,
+        melding: `Deze groep zit vol (maximaal ${kamer.maxSpelers} deelnemers).`
+      });
+      return;
+    }
+
+    gekoppeldeNaam = schoon;
+    if (isNieuw) {
+      kamer.actieveDeelnemers.push(schoon);
+    }
+
+    io.to(kamer.code).emit('update-deelnemers', kamer.actieveDeelnemers);
+    io.to(kamer.code).emit('update-status', statusPayload(kamer));
+  });
+
+  socket.on('verwijder-deelnemer', (oudeNaam) => {
+    if (!oudeNaam) return;
+    kamer.actieveDeelnemers = kamer.actieveDeelnemers.filter((n) => n !== oudeNaam);
+    delete kamer.quizAntwoorden[oudeNaam];
+    Object.keys(kamer.ingediendeAntwoordenPerVraag).forEach((vIdx) => {
+      kamer.ingediendeAntwoordenPerVraag[vIdx] = kamer.ingediendeAntwoordenPerVraag[vIdx].filter(
+        (n) => n !== oudeNaam
+      );
     });
+    if (gekoppeldeNaam === oudeNaam) {
+      gekoppeldeNaam = null;
+    }
+    io.to(kamer.code).emit('update-deelnemers', kamer.actieveDeelnemers);
+    io.to(kamer.code).emit('update-status', statusPayload(kamer));
+  });
 
-    socket.on('verwijder-deelnemer', (oudeNaam) => {
-        if (!oudeNaam) return;
-        actieveDeelnemers = actieveDeelnemers.filter((n) => n !== oudeNaam);
-        delete quizAntwoorden[oudeNaam];
-        Object.keys(ingediendeAntwoordenPerVraag).forEach((vIdx) => {
-            ingediendeAntwoordenPerVraag[vIdx] = ingediendeAntwoordenPerVraag[vIdx].filter(
-                (n) => n !== oudeNaam
-            );
-        });
-        if (gekoppeldeNaam === oudeNaam) {
-            gekoppeldeNaam = null;
-        }
-        io.emit('update-deelnemers', actieveDeelnemers);
-        io.emit('update-status', huidigeStatusPayload());
+  socket.on('volgende-vraag', (nieuweIndex) => {
+    const toegang = beoordeelKamer(kamer);
+    if (!toegang.ok) {
+      socket.emit('kamer-fout', { reden: toegang.reden, melding: toegang.melding });
+      return;
+    }
+    start48UursKlokIndienNodig(kamer);
+
+    kamer.huidigeVraagIndex = nieuweIndex;
+    kamer.toonEindstand = false;
+    kamer.tussenstandRonde = null;
+    kamer.vraagPauze = false;
+    kamer.vraagOver = null;
+    kamer.vraagTotaal = null;
+
+    kamer.ingediendeAntwoordenPerVraag[kamer.huidigeVraagIndex] = [];
+
+    io.to(kamer.code).emit('zet-vraag', kamer.huidigeVraagIndex);
+    io.to(kamer.code).emit('update-status', statusPayload(kamer));
+
+    io.to(kamer.code).emit('update-ingezonden', {
+      vraagIndex: kamer.huidigeVraagIndex,
+      aantal: 0,
+      totaal: kamer.actieveDeelnemers.length,
+      alleAntwoorden: kamer.quizAntwoorden
     });
+  });
 
-    socket.on('volgende-vraag', (nieuweIndex) => {
-        huidigeVraagIndex = nieuweIndex;
-        toonEindstand = false;
-        tussenstandRonde = null;
-        vraagPauze = false;
-        vraagOver = null;
-        vraagTotaal = null;
+  socket.on('toon-tussenstand', (rondeNr) => {
+    const toegang = beoordeelKamer(kamer);
+    if (!toegang.ok) {
+      socket.emit('kamer-fout', { reden: toegang.reden, melding: toegang.melding });
+      return;
+    }
+    kamer.toonEindstand = false;
+    kamer.tussenstandRonde = rondeNr;
+    kamer.vraagPauze = false;
+    io.to(kamer.code).emit('toon-tussenstand', rondeNr);
+    io.to(kamer.code).emit('update-status', statusPayload(kamer));
+  });
 
-        ingediendeAntwoordenPerVraag[huidigeVraagIndex] = [];
+  socket.on('sync-tijd', (data) => {
+    if (!data || typeof data !== 'object') return;
+    if (typeof data.pauze === 'boolean') kamer.vraagPauze = data.pauze;
+    if (typeof data.over === 'number') kamer.vraagOver = data.over;
+    if (typeof data.totaal === 'number') kamer.vraagTotaal = data.totaal;
+    broadcastTimerStatus(kamer);
+  });
 
-        io.emit('zet-vraag', huidigeVraagIndex);
-        io.emit('update-status', huidigeStatusPayload());
+  socket.on('toon-eindstand', () => {
+    kamer.toonEindstand = true;
+    kamer.tussenstandRonde = null;
+    kamer.huidigeVraagIndex = 999;
+    kamer.vraagPauze = false;
+    kamer.vraagOver = null;
+    kamer.vraagTotaal = null;
+    io.to(kamer.code).emit('update-status', statusPayload(kamer));
+  });
 
-        io.emit('update-ingezonden', {
-            vraagIndex: huidigeVraagIndex,
-            aantal: 0,
-            totaal: actieveDeelnemers.length,
-            alleAntwoorden: quizAntwoorden
-        });
+  socket.on('sla-antwoord op', ({ naam, vraagIndex, antwoord }) => {
+    const toegang = beoordeelKamer(kamer);
+    if (!toegang.ok) {
+      socket.emit('kamer-fout', { reden: toegang.reden, melding: toegang.melding });
+      return;
+    }
+    if (!kamer.quizAntwoorden[naam]) kamer.quizAntwoorden[naam] = {};
+    kamer.quizAntwoorden[naam][vraagIndex] = antwoord;
+
+    if (!kamer.ingediendeAntwoordenPerVraag[vraagIndex]) {
+      kamer.ingediendeAntwoordenPerVraag[vraagIndex] = [];
+    }
+    if (!kamer.ingediendeAntwoordenPerVraag[vraagIndex].includes(naam)) {
+      kamer.ingediendeAntwoordenPerVraag[vraagIndex].push(naam);
+    }
+
+    io.to(kamer.code).emit('update-ingezonden', {
+      vraagIndex,
+      aantal: kamer.ingediendeAntwoordenPerVraag[vraagIndex].length,
+      totaal: kamer.actieveDeelnemers.length,
+      alleAntwoorden: kamer.quizAntwoorden
     });
+  });
 
-    socket.on('toon-tussenstand', (rondeNr) => {
-        toonEindstand = false;
-        tussenstandRonde = rondeNr;
-        vraagPauze = false;
-        io.emit('toon-tussenstand', rondeNr);
-        io.emit('update-status', huidigeStatusPayload());
-    });
-
-    socket.on('sync-tijd', (data) => {
-        if (!data || typeof data !== 'object') return;
-        if (typeof data.pauze === 'boolean') vraagPauze = data.pauze;
-        if (typeof data.over === 'number') vraagOver = data.over;
-        if (typeof data.totaal === 'number') vraagTotaal = data.totaal;
-        broadcastTimerStatus();
-    });
-
-    socket.on('toon-eindstand', () => {
-        toonEindstand = true;
-        tussenstandRonde = null;
-        huidigeVraagIndex = 999;
-        vraagPauze = false;
-        vraagOver = null;
-        vraagTotaal = null;
-        io.emit('update-status', huidigeStatusPayload());
-    });
-
-    socket.on('sla-antwoord op', ({ naam, vraagIndex, antwoord }) => {
-        if (!quizAntwoorden[naam]) quizAntwoorden[naam] = {};
-        quizAntwoorden[naam][vraagIndex] = antwoord;
-
-        if (!ingediendeAntwoordenPerVraag[vraagIndex]) {
-            ingediendeAntwoordenPerVraag[vraagIndex] = [];
-        }
-        if (!ingediendeAntwoordenPerVraag[vraagIndex].includes(naam)) {
-            ingediendeAntwoordenPerVraag[vraagIndex].push(naam);
-        }
-
-        io.emit('update-ingezonden', {
-            vraagIndex,
-            aantal: ingediendeAntwoordenPerVraag[vraagIndex].length,
-            totaal: actieveDeelnemers.length,
-            alleAntwoorden: quizAntwoorden
-        });
-    });
-
-    socket.on('reset-quiz', () => {
-        huidigeVraagIndex = -1;
-        toonEindstand = false;
-        tussenstandRonde = null;
-        actieveDeelnemers = [];
-        quizAntwoorden = {};
-        ingediendeAntwoordenPerVraag = {};
-        vraagPauze = false;
-        vraagOver = null;
-        vraagTotaal = null;
-        gekoppeldeNaam = null;
-        io.emit('quiz-gereset');
-    });
+  socket.on('reset-quiz', () => {
+    const toegang = beoordeelKamer(kamer);
+    if (!toegang.ok) {
+      socket.emit('kamer-fout', { reden: toegang.reden, melding: toegang.melding });
+      return;
+    }
+    // gekochtOp, geldigTot, gestartOp en speelbaarTot blijven bewust behouden
+    kamer.huidigeVraagIndex = -1;
+    kamer.toonEindstand = false;
+    kamer.tussenstandRonde = null;
+    kamer.actieveDeelnemers = [];
+    kamer.quizAntwoorden = {};
+    kamer.ingediendeAntwoordenPerVraag = {};
+    kamer.vraagPauze = false;
+    kamer.vraagOver = null;
+    kamer.vraagTotaal = null;
+    gekoppeldeNaam = null;
+    io.to(kamer.code).emit('quiz-gereset');
+  });
 });
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-    console.log(`Server draait op http://localhost:${PORT}`);
+  console.log(`Server draait op http://localhost:${PORT}`);
 });
