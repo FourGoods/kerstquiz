@@ -418,9 +418,10 @@
     };
   }
 
-  function demoSocket(rol) {
+  function demoSocket(rol, kamer) {
     var luisteraars = {}, bc = null, server = null, gekoppeld = false, solo = false;
-    try { bc = new BroadcastChannel('quizrondje-demo'); } catch (e) { bc = null; }
+    var kanaal = 'quizrondje-demo' + (kamer ? '-' + kamer : '');
+    try { bc = new BroadcastChannel(kanaal); } catch (e) { bc = null; }
     function lokaal(ev, d) { setTimeout(function () { (luisteraars[ev] || []).forEach(function (f) { f(d); }); }, 0); }
     function zendUit(ev, d) { lokaal(ev, d); if (bc && rol === 'host') bc.postMessage({ t: 'ev', ev: ev, d: d }); }
     function wordSolo() { solo = true; server = maakServer(zendUit); autopiloot(server); lokaal('update-status', server.status()); }
@@ -446,8 +447,16 @@
 
   function verbind(rol) {
     var dwing = /[?&]demo\b/.test(location.search);
-    if (window.io && !dwing) return { socket: window.io(), demo: false };
-    return { socket: demoSocket(rol), demo: true };
+    var params = new URLSearchParams(location.search);
+    var kamer = (params.get('kamer') || '').trim().toUpperCase();
+    if (window.io && !dwing) {
+      return {
+        socket: window.io({ query: { kamer: kamer, rol: rol || 'deelnemer' } }),
+        demo: false,
+        kamer: kamer
+      };
+    }
+    return { socket: demoSocket(rol, kamer), demo: true, kamer: kamer };
   }
 
   window.QR = {
