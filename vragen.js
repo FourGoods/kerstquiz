@@ -76,7 +76,39 @@
     {"r":8,"type":"keuze","vraag":"Nederland staat bekend als handelsland. Maar klopt het dat Nederland op China na de grootste exporteur van kerstdecoratie ter wereld is?","opties":["Waar","Niet waar"],"juist":"Waar","beeld":"elementen/ronde_8/ronde8_vraag5_visueel_voorbeeld.jpg"},
     {"r":8,"type":"keuze","vraag":"Nederlanders ruilen hun eigen huiskamer rond Kerst graag in voor het buitenland. Oostenrijk klinkt als de ultieme kersthotspot, maar klopt het dat dit land ook écht onze nummer één bestemming is?","opties":["Waar","Niet waar"],"juist":"Niet waar","beeld":"elementen/ronde_8/ronde8_vraag6_visueel_voorbeeld.jpg"},
     {"r":8,"type":"getal","vraag":"Kerst is verreweg het populairste decemberfeest in Nederland. Maar hoeveel procent van de Nederlandse bevolking viert Kerst eigenlijk? Je mag er 5% vanaf zitten.","opties":[],"juist":"85%","beeld":"elementen/ronde_8/ronde8_vraag7_visueel_voorbeeld.jpg"},
-    {"r":8,"type":"getal","vraag":"De een vindt het pure kerstmagie, de ander een absolute kerstmisdaad. Hoeveel procent van de Nederlanders heeft de boom al staan vóór Sinterklaas? Je mag er 5% vanaf zitten.","opties":[],"juist":"25%","beeld":"elementen/ronde_8/ronde8_vraag8_visueel_voorbeeld.jpg"}
+    {"r":8,"type":"getal","vraag":"De een vindt het pure kerstmagie, de ander een absolute kerstmisdaad. Hoeveel procent van de Nederlanders heeft de boom al staan vóór Sinterklaas? Je mag er 5% vanaf zitten.","opties":[],"juist":"25%","beeld":"elementen/ronde_8/ronde8_vraag8_visueel_voorbeeld.jpg"},
+    {"r":9,"type":"keuze","vraag":"Welke beroemdheid is samengevoegd met welk kerstfiguur?","opties":["A) Vin Diesel + De Grinch","B) Vin Diesel + Shrek","C) Dwayne Johnson + Shrek","D) Dwayne Johnson + De Grinch"],"juist":"D) Dwayne Johnson + De Grinch","beeld":"elementen/ronde_9/ronde9_vraag1_visueel_voorbeeld.jpg"},
+    {"r":9,"type":"keuze","vraag":"Welke beroemdheid is samengevoegd met welk kerstfiguur?","opties":["A) Chantal Janzen + Anna","B) Wendy van Dijk + Elsa","C) Chantal Janzen + Elsa","D) Wendy van Dijk + Anna"],"juist":"C) Chantal Janzen + Elsa","beeld":"elementen/ronde_9/ronde9_vraag2_visueel_voorbeeld.jpg"},
+    {"r":9,"type":"keuze","vraag":"Welke beroemdheid is samengevoegd met welk kerstfiguur?","opties":["A) Micky van de Ven + Richie Rich","B) Gareth Bale + Kevin McCallister","C) Micky van de Ven + Kevin McCallister","D) Gareth Bale + Richie Rich"],"juist":"C) Micky van de Ven + Kevin McCallister","beeld":"elementen/ronde_9/ronde9_vraag3_visueel_voorbeeld.jpg"},
+    {"r":9,"type":"keuze","vraag":"Welke beroemdheid is samengevoegd met welk kerstfiguur?","opties":["A) René van der Gijp + Harry","B) René van der Gijp + Marv","C) Rob Kamphues + Marv","D) Rob Kamphues + Harry"],"juist":"B) René van der Gijp + Marv","beeld":"elementen/ronde_9/ronde9_vraag4_visueel_voorbeeld.jpg"},
+    {"r":9,"type":"keuze","vraag":"Welke beroemdheid is samengevoegd met welk kerstfiguur?","opties":["A) Wiz Khalifa + Kerstkabouter","B) Snoop Dogg + Kerstkabouter","C) Snoop Dogg + Kerstelf","D) Wiz Khalifa + Kerstelf"],"juist":"C) Snoop Dogg + Kerstelf","beeld":"elementen/ronde_9/ronde9_vraag5_visueel_voorbeeld.jpg"},
+    {"r":9,"type":"keuze","vraag":"Welke beroemdheid is samengevoegd met welk kerstfiguur?","opties":["A) Dua Lipa + Sally","B) Dua Lipa + Emily","C) Kendall Jenner + Emily","D) Kendall Jenner + Sally"],"juist":"A) Dua Lipa + Sally","beeld":"elementen/ronde_9/ronde9_vraag6_visueel_voorbeeld.jpg"},
+    {"r":9,"type":"keuze","vraag":"Welke beroemdheid is samengevoegd met welk kerstfiguur?","opties":["A) Erling Haaland + Kerstgnoom","B) Erling Haaland + Kerstman","C) Kevin de Bruyne + Kerstman","D) Kevin de Bruyne + Kerstgnoom"],"juist":"D) Kevin de Bruyne + Kerstgnoom","beeld":"elementen/ronde_9/ronde9_vraag7_visueel_voorbeeld.jpg"},
+    {"r":9,"type":"keuze","vraag":"Welke beroemdheid is samengevoegd met welk kerstfiguur?","opties":["A) Cillian Murphy + Jack Skellington","B) Tom Holland + Jack Skellington","C) Cillian Murphy + Beetlejuice","D) Tom Holland + Beetlejuice"],"juist":"A) Cillian Murphy + Jack Skellington","beeld":"elementen/ronde_9/ronde9_vraag8_visueel_voorbeeld.jpg"},
+    {"r":10,"type":"keuze","vraag":"Hulst en maretak zijn typische winterplanten met een eigen symboliek. Waar hangt men traditiegetrouw een maretak (ook wel mistletoe genoemd) op?","opties":["A) Boven een deuropening","B) In de schoorsteen","C) Onder de kersttafel","D) Aan de voordeurbel"],"juist":"A) Boven een deuropening","beeld":"elementen/ronde_10/ronde10_vraag1_visueel_voorbeeld.jpg"},
+    {"r":10,"type":"getal","vraag":"Op hoeveel graden noorderbreedte ligt de geografische Noordpool?","opties":[],"juist":"90","beeld":"elementen/ronde_10/ronde10_vraag2_visueel_voorbeeld.jpg"},
+    {"r":10,"type":"keuze","vraag":"In welk jaar werd het beroemde kerstlied Stille Nacht (Stille Nacht, heilige Nacht) voor het eerst uitgevoerd in Oostenrijk?","opties":["A) 1718","B) 1818","C) 1888","D) 1918"],"juist":"B) 1818","beeld":"elementen/ronde_10/ronde10_vraag3_visueel_voorbeeld.jpg"},
+    {"r":10,"type":"keuze","vraag":"In het Verenigd Koninkrijk is tweede kerstdag bekend als Boxing Day. Waar komt die naam oorspronkelijk vandaan?","opties":["A) Van traditionele bokswedstrijden op tweede kerstdag.","B) Van het uitdelen van cadeautjes of geld in dozen aan personeel en armen.","C) Van het opbergen van de kerstversiering in dozen.","D) Van het versturen van kerstpakketten per post."],"juist":"B) Van het uitdelen van cadeautjes of geld in dozen aan personeel en armen.","beeld":"elementen/ronde_10/ronde10_vraag4_visueel_voorbeeld.jpg"},
+    {"r":10,"type":"tekst","vraag":"In welk stripuniversum woont Oom Dagobert (Scrooge McDuck), wiens naam een knipoog is naar Ebenezer Scrooge uit A Christmas Carol?","opties":[],"juist":"Duckstad","beeld":"elementen/ronde_10/ronde10_vraag5_visueel_voorbeeld.jpg"},
+    {"r":10,"type":"keuze","vraag":"Welk hemels figuur verschijnt in het kerstverhaal aan de herders in het veld om het grote nieuws te brengen?","opties":["A) Een aartsengel","B) Een engel des Heren","C) Een cherubijn","D) Een profeet"],"juist":"B) Een engel des Heren","beeld":"elementen/ronde_10/ronde10_vraag6_visueel_voorbeeld.jpg"},
+    {"r":10,"type":"keuze","vraag":"Supermarkten draaien in de dagen voor Kerst overuren. Op welke dag is het in Nederland meestal het allerdrukst met de kerstboodschappen?","opties":["A) 21 december","B) 22 december","C) 23 december","D) 24 december"],"juist":"C) 23 december","beeld":"elementen/ronde_10/ronde10_vraag7_visueel_voorbeeld.jpg"},
+    {"r":10,"type":"keuze","vraag":"Elk jaar worden er indrukwekkende kerstbomen opgezet over de hele wereld. Maar in december 2025 brak een 150 jaar oude boom op een Engels landgoed het Guinness World Record als hoogste levende versierde kerstboom ter wereld. Hoe hoog was deze boom?","opties":["A) 44,7 meter","B) 64,6 meter","C) 53,4 meter","D) 71,2 meter"],"juist":"A) 44,7 meter","beeld":"elementen/ronde_10/ronde10_vraag8_visueel_voorbeeld.jpg"},
+    {"r":11,"type":"getal","vraag":"Wat is de uitkomst van deze kerstrebus?\n\n🎁 + 🎁 = 16\n🎁 + 🔔 + 🔔 = 14\n🎁 + 🎁 + 🔔 = ?","opties":[],"juist":"19"},
+    {"r":11,"type":"getal","vraag":"Wat is de uitkomst van deze kerstrebus?\n\n🎄 + 🎄 = 18\n🎄 + 🎁 + 🎁 = 21\n🎄 + 🎄 - 🎁 = ?","opties":[],"juist":"12"},
+    {"r":11,"type":"getal","vraag":"Wat is de uitkomst van deze kerstrebus?\n\n❄️ + ❄️ + ❄️ = 12\n❄️ + 🔔 + 🔔 = 18\n🔔 + ⭐ + ⭐ = 13\n❄️ + 🔔 × ⭐ = ?","opties":[],"juist":"25"},
+    {"r":11,"type":"getal","vraag":"Wat is de uitkomst van deze kerstrebus?\n\n⛄ + ⛄ = 16\n⛄ + 🎁 + 🎁 = 18\n🎁 + 🎄 + 🎄 = 17\n(⛄ + 🎁) × 🎄 = ?","opties":[],"juist":"78"},
+    {"r":11,"type":"getal","vraag":"Wat is de uitkomst van deze kerstrebus?\n\n🔔 + 🔔 + 🎁 = 15\n🎁 + ⭐ + ⭐ = 17\n🔔 + ⭐ = 9\n🔔 × ⭐ + 🎁 = ?","opties":[],"juist":"27"},
+    {"r":11,"type":"getal","vraag":"Wat is de uitkomst van deze kerstrebus?\n\n⭐ + ⭐ + ⭐ = 18\n⭐ + 🎁 + 🎁 = 14\n🎁 + 🔔 + 🔔 = 8\n⭐ × 🎁 - 🔔 = ?","opties":[],"juist":"22"},
+    {"r":11,"type":"getal","vraag":"Wat is de uitkomst van deze kerstrebus?\n\n🎄 + 🔔 = 13\n🔔 + ⭐ = 8\n🎄 + ⭐ = 11\n🎄 + 🔔 × ⭐ = ?","opties":[],"juist":"23"},
+    {"r":11,"type":"getal","vraag":"Wat is de uitkomst van deze kerstrebus?\n\n❄️ + ⛄ = 15\n⛄ + 🎄 = 12\n❄️ + 🎄 + 🎄 = 12\n(⛄ - ❄️) × 🎄 + ❄️ = ?","opties":[],"juist":"15"},
+    {"r":12,"type":"keuze","vraag":"In de film Love Actually speelt een verouderde rockster een foute kerstsingle om weer bovenaan de hitlijsten te komen. Hoe heet dat fictieve nummer?","opties":["A) Christmas Is All Around","B) December Magic","C) Winter Nights","D) Snowflake Song"],"juist":"A) Christmas Is All Around","beeld":"elementen/ronde_12/ronde12_vraag1_visueel_voorbeeld.jpg"},
+    {"r":12,"type":"keuze","vraag":"Welk land schenkt al sinds 1947 bijna elk jaar een grote kerstboom aan de stad Londen als dank voor de Britse steun tijdens de Tweede Wereldoorlog?","opties":["A) Zweden","B) Noorwegen","C) Denemarken","D) Finland"],"juist":"B) Noorwegen","beeld":"elementen/ronde_12/ronde12_vraag2_visueel_voorbeeld.jpg"},
+    {"r":12,"type":"tekst","vraag":"Welke kleur heeft de beroemde kerstman in de klassieke Coca-Cola reclames uit de jaren dertig (geschilderd door Haddon Sundblom)?","opties":[],"juist":"Rood","beeld":"elementen/ronde_12/ronde12_vraag3_visueel_voorbeeld.jpg"},
+    {"r":12,"type":"keuze","vraag":"In welk land is het een bekende kersttraditie om op 24 december om 15:00 uur massaal naar een speciaal Disney kerstprogramma (Kalle Anka och hans vänner önskar God Jul) op televisie te kijken?","opties":["A) Zweden","B) Denemarken","C) Finland","D) Noorwegen"],"juist":"A) Zweden","beeld":"elementen/ronde_12/ronde12_vraag4_visueel_voorbeeld.jpg"},
+    {"r":12,"type":"getal","vraag":"Hoeveel rendieren trekken volgens het klassieke gedicht A Visit from St. Nicholas ('Twas the Night Before Christmas) oorspronkelijk de slee van de Kerstman (dus zónder Rudolph)?","opties":[],"juist":"8","beeld":"elementen/ronde_12/ronde12_vraag5_visueel_voorbeeld.jpg"},
+    {"r":12,"type":"tekst","vraag":"In welke maand begint elk jaar de winter in Nederland?","opties":[],"juist":"December","beeld":"elementen/ronde_12/ronde12_vraag6_visueel_voorbeeld.jpg"},
+    {"r":12,"type":"keuze","vraag":"Wat is de naam van het beroemde ballet waarin een meisje op kerstavond een houten pop cadeau krijgt die tot leven komt en vecht tegen de Muizenkoning?","opties":["A) De Schone Slaapster","B) Het Zwanenmeer","C) De Notenkraker","D) Raymonda"],"juist":"C) De Notenkraker","beeld":"elementen/ronde_12/ronde12_vraag7_visueel_voorbeeld.jpg"},
+    {"r":12,"type":"getal","vraag":"Hoeveel dagen duurt de periode tussen Eerste kerstdag en Driekoningen als je beide dagen meetelt?","opties":[],"juist":"13","beeld":"elementen/ronde_12/ronde12_vraag8_visueel_voorbeeld.jpg"}
   ]/*EINDE*/;
 
   var NAMEN = {
@@ -87,7 +119,11 @@
     5: 'Puzzelronde',
     6: 'Wereldwijde Ronde',
     7: 'Spelronde',
-    8: 'Schattingsronde'
+    8: 'Schattingsronde',
+    9: 'Ronde 9',
+    10: 'Ronde 10',
+    11: 'Ronde 11',
+    12: 'Ronde 12'
   };
   var RONDES = [null];
   V.forEach(function (v, i) {
@@ -257,6 +293,42 @@
       case 61: return bevat(a, 'niet waar');
       case 62: return tussen(a, /[^0-9.,]/g, 80, 90);
       case 63: return tussen(a, /[^0-9.,]/g, 20, 30);
+
+      case 64: return begint(a, 'd') || (bevat(a, 'dwayne johnson') && bevat(a, 'grinch'));
+      case 65: return begint(a, 'c') || (bevat(a, 'chantal janzen') && bevat(a, 'elsa'));
+      case 66: return begint(a, 'c') || (bevat(a, 'micky van de ven') && bevat(a, 'kevin'));
+      case 67: return begint(a, 'b') || (bevat(a, 'rené van der gijp') || bevat(a, 'rene van der gijp')) && bevat(a, 'marv');
+      case 68: return begint(a, 'c') || (bevat(a, 'snoop dogg') && bevat(a, 'elf'));
+      case 69: return begint(a, 'a') || (bevat(a, 'dua lipa') && bevat(a, 'sally'));
+      case 70: return begint(a, 'd') || (bevat(a, 'kevin de bruyne') && bevat(a, 'kerstgnoom'));
+      case 71: return begint(a, 'a') || (bevat(a, 'cillian murphy') && bevat(a, 'jack skellington'));
+
+      case 72: return begint(a, 'a') || bevat(a, 'deuropening');
+      case 73: return tussen(a, /[^0-9.,-]/g, 90, 90);
+      case 74: return begint(a, 'b') || bevat(a, '1818');
+      case 75: return begint(a, 'b') || bevat(a, 'dozen');
+      case 76: return spelfout(a, 'Duckstad') || spelfout(a, 'Donald Duck');
+      case 77: return begint(a, 'b') || bevat(a, 'engel des heren');
+      case 78: return begint(a, 'c') || bevat(a, '23 december') || a === '23';
+      case 79: return begint(a, 'a') || bevat(a, '44,7') || bevat(a, '44.7');
+
+      case 80: return a === '19';
+      case 81: return a === '12';
+      case 82: return a === '25';
+      case 83: return a === '78';
+      case 84: return a === '27';
+      case 85: return a === '22';
+      case 86: return a === '23';
+      case 87: return a === '15';
+
+      case 88: return begint(a, 'a') || bevat(a, 'christmas is all around');
+      case 89: return begint(a, 'b') || bevat(a, 'noorwegen');
+      case 90: return spelfout(a, 'Rood');
+      case 91: return begint(a, 'a') || bevat(a, 'zweden');
+      case 92: return a === '8' || bevat(a, 'acht');
+      case 93: return spelfout(a, 'December');
+      case 94: return begint(a, 'c') || bevat(a, 'notenkraker');
+      case 95: return a === '13' || bevat(a, 'dertien');
     }
     return false;
   }
