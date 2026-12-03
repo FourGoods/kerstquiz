@@ -316,6 +316,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   var idx = -1, sleutel = null;
   var ronde = 1;
   var spelers = [];
+  var maxSpelers = 25;
   var antwoorden = {};
   var over = 45, totaal = 45, tik = null, pauze = false, wacht = null, wachtActie = null;
   var beginRonde = 1;
@@ -380,7 +381,10 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 
   function lobby() {
     stop(); zetFase('lobby'); plek.innerHTML = '';
-    var adres = new URL('deelnemer.html' + (DEMO ? '?demo' : ''), location.href).href;
+    var deelnemerUrl = new URL('deelnemer.html', location.href);
+    if (verbinding.kamer) deelnemerUrl.searchParams.set('kamer', verbinding.kamer);
+    if (DEMO) deelnemerUrl.searchParams.set('demo', '');
+    var adres = deelnemerUrl.href;
     toon(
       '<div class="lobby" id="lobby">' +
         '<div class="wolk" id="wolk-l"></div>' +
@@ -413,7 +417,11 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     var l = $('wolk-l'), r = $('wolk-r'); if (!l) return;
     var tel = $('tel');
     if (tel.textContent !== String(spelers.length)) { tel.textContent = spelers.length; tel.classList.remove('tik'); tel.getBoundingClientRect(); tel.classList.add('tik'); }
-    $('tel-tekst').textContent = spelers.length === 0 ? 'Wachten op de eerste speler' : spelers.length === 1 ? 'speler doet mee' : 'spelers doen mee';
+    $('tel-tekst').textContent = spelers.length === 0
+      ? 'Wachten op de eerste speler (max. ' + maxSpelers + ')'
+      : spelers.length === 1
+        ? 'speler doet mee (max. ' + maxSpelers + ')'
+        : 'spelers doen mee (max. ' + maxSpelers + ')';
     var max = 40, lobbyEl = $('lobby');
     lobbyEl.className = 'lobby' + (spelers.length > 20 ? ' vol' : spelers.length > 10 ? ' druk' : '');
     var zelfdeBegin = getoondeNamen.length <= spelers.length && getoondeNamen.every(function (n, i) { return spelers[i] === n; });
@@ -831,7 +839,19 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
       '<div class="site"><span>Nog zo’n quiz spelen?</span><b>quizrondje.nl</b></div></div></div></div>');
   }
 
+  socket.on('kamer-fout', function (d) {
+    stop();
+    toon(
+      '<div class="intro">' +
+        '<h1>Link niet beschikbaar</h1>' +
+        '<p>' + esc((d && d.melding) || 'Deze quizlink is verlopen of ongeldig.') + '</p>' +
+        '<a class="knop knop--plat" href="https://quizrondje.nl/product/kerstquiz-2026/">Naar quizrondje.nl</a>' +
+      '</div>'
+    );
+  });
+
   socket.on('update-status', function (d) {
+    if (typeof d.maxSpelers === 'number' && d.maxSpelers > 0) maxSpelers = d.maxSpelers;
     spelers = d.actieveDeelnemers || [];
     if (d.alleAntwoorden) antwoorden = d.alleAntwoorden;
     if (typeof d.tussenstandRonde === 'number' && d.tussenstandRonde >= 1 && d.tussenstandRonde < Q.LAATSTE && !d.toonEindstand) {
@@ -839,6 +859,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
       return;
     }
     gaNaar(d.huidigeVraagIndex, !!d.toonEindstand);
+    if (fase === 'lobby') lobbyNamen();
     if (d.toonEindstand && Q.overzichtRonde(idx)) einduitslag();
   });
   socket.on('zet-vraag', function (p) { gaNaar(p); });
