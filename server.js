@@ -2,6 +2,7 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
+const fs = require('fs');
 
 const app = express();
 const server = http.createServer(app);
@@ -15,7 +16,9 @@ const DAG_MS = 24 * UUR_MS;
 const GELDIG_NA_AANKOOP_MS = 30 * DAG_MS;
 const SPEELDUUR_NA_OPENEN_MS = 48 * UUR_MS;
 
-// Tijdelijk in geheugen voor stap 1 & 2 (in stap 3 koppelen aan database of Persistent Disk)
+// Gebruik KAMERS_BESTAND (bijv. op Render Persistent Disk) of standaard ./data/kamers.json
+const KAMERS_BESTAND = process.env.KAMERS_BESTAND || path.join(__dirname, 'data', 'kamers.json');
+
 const kamers = new Map();
 
 function maakKamer({ code, rondes = 8, maxSpelers = 25, gekochtOp = Date.now() }) {
@@ -40,8 +43,61 @@ function maakKamer({ code, rondes = 8, maxSpelers = 25, gekochtOp = Date.now() }
   };
 }
 
-// Standaard testkamer zodat je ?kamer=TEST2026 direct kunt openen
-kamers.set('TEST2026', maakKamer({ code: 'TEST2026', rondes: 8, maxSpelers: 25 }));
+function laadKamers() {
+  try {
+    if (!fs.existsSync(KAMERS_BESTAND)) return;
+    const raw = fs.readFileSync(KAMERS_BESTAND, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return;
+    Object.values(parsed).forEach((k) => {
+      if (k && k.code) {
+        const basis = maakKamer({
+          code: k.code,
+          rondes: k.rondes,
+          maxSpelers: k.maxSpelers,
+          gekochtOp: k.gekochtOp
+        });
+        kamers.set(basis.code, {
+          ...basis,
+          ...k,
+          code: basis.code
+        });
+      }
+    });
+  } catch (err) {
+    console.error('Fout bij laden van kamers:', err.message);
+  }
+}
+
+let bewaarTimer = null;
+function bewaarKamersNu() {
+  try {
+    fs.mkdirSync(path.dirname(KAMERS_BESTAND), { recursive: true });
+    const obj = {};
+    for (const [code, kamer] of kamers.entries()) {
+      obj[code] = kamer;
+    }
+    const tijdelijk = `${KAMERS_BESTAND}.tmp`;
+    fs.writeFileSync(tijdelijk, JSON.stringify(obj, null, 2), 'utf8');
+    fs.renameSync(tijdelijk, KAMERS_BESTAND);
+  } catch (err) {
+    console.error('Fout bij opslaan van kamers:', err.message);
+  }
+}
+
+function planOpslag() {
+  if (bewaarTimer) clearTimeout(bewaarTimer);
+  bewaarTimer = setTimeout(() => {
+    bewaarTimer = null;
+    bewaarKamersNu();
+  }, 150);
+}
+
+laadKamers();
+if (!kamers.has('TEST2026')) {
+  kamers.set('TEST2026', maakKamer({ code: 'TEST2026', rondes: 8, maxSpelers: 25 }));
+  bewaarKamersNu();
+}
 
 function beoordeelKamer(kamer) {
   const nu = Date.now();
@@ -70,6 +126,7 @@ function start48UursKlokIndienNodig(kamer) {
     const nu = Date.now();
     kamer.gestartOp = nu;
     kamer.speelbaarTot = nu + SPEELDUUR_NA_OPENEN_MS;
+    planOpslag();
   }
 }
 
@@ -114,6 +171,7 @@ app.post('/api/kamers', (req, res) => {
   }
   const kamer = maakKamer({ code, rondes, maxSpelers, gekochtOp });
   kamers.set(kamer.code, kamer);
+  bewaarKamersNu();
 
   return res.json({
     ok: true,
@@ -181,6 +239,7 @@ io.on('connection', (socket) => {
       kamer.actieveDeelnemers.push(schoon);
     }
 
+    planOpslag();
     io.to(kamer.code).emit('update-deelnemers', kamer.actieveDeelnemers);
     io.to(kamer.code).emit('update-status', huidigeStatusPayload(kamer));
   });
@@ -197,6 +256,7 @@ io.on('connection', (socket) => {
     if (gekoppeldeNaam === oudeNaam) {
       gekoppeldeNaam = null;
     }
+    planOpslag();
     io.to(kamer.code).emit('update-deelnemers', kamer.actieveDeelnemers);
     io.to(kamer.code).emit('update-status', huidigeStatusPayload(kamer));
   });
@@ -218,6 +278,7 @@ io.on('connection', (socket) => {
 
     kamer.ingediendeAntwoordenPerVraag[kamer.huidigeVraagIndex] = [];
 
+    planOpslag();
     io.to(kamer.code).emit('zet-vraag', kamer.huidigeVraagIndex);
     io.to(kamer.code).emit('update-status', huidigeStatusPayload(kamer));
 
@@ -238,6 +299,7 @@ io.on('connection', (socket) => {
     kamer.toonEindstand = false;
     kamer.tussenstandRonde = rondeNr;
     kamer.vraagPauze = false;
+    planOpslag();
     io.to(kamer.code).emit('toon-tussenstand', rondeNr);
     io.to(kamer.code).emit('update-status', huidigeStatusPayload(kamer));
   });
@@ -257,6 +319,7 @@ io.on('connection', (socket) => {
     kamer.vraagPauze = false;
     kamer.vraagOver = null;
     kamer.vraagTotaal = null;
+    planOpslag();
     io.to(kamer.code).emit('update-status', huidigeStatusPayload(kamer));
   });
 
@@ -276,6 +339,7 @@ io.on('connection', (socket) => {
       kamer.ingediendeAntwoordenPerVraag[vraagIndex].push(naam);
     }
 
+    planOpslag();
     io.to(kamer.code).emit('update-ingezonden', {
       vraagIndex,
       aantal: kamer.ingediendeAntwoordenPerVraag[vraagIndex].length,
@@ -301,6 +365,7 @@ io.on('connection', (socket) => {
     kamer.vraagOver = null;
     kamer.vraagTotaal = null;
     gekoppeldeNaam = null;
+    bewaarKamersNu();
     io.to(kamer.code).emit('quiz-gereset');
   });
 });
