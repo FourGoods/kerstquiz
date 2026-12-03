@@ -185,11 +185,11 @@ button.teg:active { transform: scale(.95); }
   var verbinding = Q.verbind('deelnemer'), socket = verbinding.socket, DEMO = verbinding.demo;
   var $ = function (id) { return document.getElementById(id); };
   var scherm = $('scherm');
-  var SLEUTEL = 'huidigeDeelnemerNaam';
+  var SLEUTEL = 'huidigeDeelnemerNaam' + (verbinding.kamer ? '_' + verbinding.kamer : '');
 
   var naam = '';
   try { if (/[?&]nieuw/.test(location.search)) localStorage.removeItem(SLEUTEL); naam = localStorage.getItem(SLEUTEL) || ''; } catch (e) {}
-  var idx = -1, sub = null, eind = false, tussenstandRonde = null, alle = {}, spelers = [], eigen = {}, over = Q.TIJD, totaal = Q.TIJD, pauze = false, getoond = null, om = {};
+  var idx = -1, sub = null, eind = false, tussenstandRonde = null, alle = {}, spelers = [], eigen = {}, over = Q.TIJD, totaal = Q.TIJD, pauze = false, getoond = null, om = {}, kamerVolMelding = '';
   var actieveGeheugenFase = null;
 
   function bewaar(n) { naam = n; try { n ? localStorage.setItem(SLEUTEL, n) : localStorage.removeItem(SLEUTEL); } catch (e) {} $('wie').textContent = n; }
@@ -256,7 +256,7 @@ button.teg:active { transform: scale(.95); }
 
   function teken() {
     tekenPauzeBanner();
-    var sleutel = [naam, idx, sub, eind, tussenstandRonde, mijnAntwoord(idx) !== undefined, !!om[idx]].join('|');
+    var sleutel = [naam, idx, sub, eind, tussenstandRonde, mijnAntwoord(idx) !== undefined, !!om[idx], kamerVolMelding].join('|');
     if (sleutel === getoond && !Q.overzichtRonde(idx) && !tussenstandRonde) return;
     getoond = sleutel;
     stop();
@@ -285,12 +285,13 @@ button.teg:active { transform: scale(.95); }
       '<h1>Doe mee met de <em>kerstquiz</em></h1>' +
       '<label for="naam">Hoe heet je?</label>' +
       '<input class="veld" id="naam" type="text" maxlength="20" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" placeholder="Je naam">' +
-      '<p class="fout" id="fout" role="alert"></p>' +
+      '<p class="fout" id="fout" role="alert">' + esc(kamerVolMelding) + '</p>' +
       '<button class="knop" type="submit">Meedoen <span class="pijl">' + Q.ICOON.pijl + '</span></button></form>');
     $('f').onsubmit = function (e) {
       e.preventDefault();
       var n = $('naam').value.trim().replace(/\s+/g, ' ');
       if (!n) { $('fout').textContent = 'Vul eerst je naam in.'; $('naam').focus(); return; }
+      kamerVolMelding = '';
       bewaar(n); eigen = {};
       socket.emit('registreer-deelnemer', n);
       teken();
@@ -610,6 +611,23 @@ button.teg:active { transform: scale(.95); }
     idx = p.i;
     sub = p.sub;
   }
+
+  socket.on('kamer-fout', function (d) {
+    toon(
+      '<div class="midden c">' +
+        '<h1>Niet beschikbaar</h1>' +
+        '<p class="sub">' + esc((d && d.melding) || 'Deze quizlink is verlopen of ongeldig.') + '</p>' +
+        '<a class="link" href="https://quizrondje.nl">quizrondje.nl</a>' +
+      '</div>'
+    );
+  });
+
+  socket.on('kamer-vol', function (d) {
+    kamerVolMelding = (d && d.melding) || 'Deze groep zit vol.';
+    bewaar('');
+    getoond = null;
+    teken();
+  });
 
   socket.on('update-status', function (d) {
     var vorigeIdx = idx;
