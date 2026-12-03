@@ -109,7 +109,8 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 .tekst { display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 0; height: 100%; overflow: hidden; }
 .vraag.los .tekst { width: 100%; max-width: 84rem; text-align: center; }
 .blok { display: flex; flex-direction: column; gap: 2.2rem; }
-.blok h1 { font-size: 3.2rem; line-height: 1.14; font-weight: 700; }
+.blok h1 { font-size: 3.2rem; line-height: 1.18; font-weight: 700; }
+.vraag.los .blok h1 { font-size: 3.6rem; }
 .blok h1:empty { display: none; }
 .opties { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: left; }
 .opties.een { grid-template-columns: 1fr; }
@@ -131,8 +132,8 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 .emo { font-size: 8.5rem; line-height: 1.15; }
 .tegels { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; }
 .tegel { display: grid; place-items: center; min-width: 6.6rem; height: 7.6rem; padding: 0 1.4rem; border-radius: 1.3rem; background: var(--kaart-2); box-shadow: 0 0 0 .12rem var(--lijn) inset, 0 .5rem 0 rgba(0, 0, 0, .35); font: 800 4.2rem/1 var(--font-kop); }
-.tegel.woord { height: 6.4rem; padding: 0 2rem; font-size: 3rem; }
-.tegel.metgat { display: flex; align-items: baseline; gap: .5rem; padding-top: 1.6rem; height: 6.4rem; }
+.tegel.woord { height: 6.2rem; padding: 0 2rem; font-size: 2.8rem; }
+.tegel.metgat { display: flex; align-items: baseline; gap: .5rem; padding-top: 1.5rem; height: 6.2rem; }
 .tegel .gat { flex: none; width: 5rem; height: .35rem; border-radius: 99px; background: var(--geel); }
 .rooster { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
 .rooster .tegel { height: 6rem; font-size: 2.3rem; letter-spacing: .01em; }
@@ -540,7 +541,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     var tekst = vr.querySelector('.tekst'), blok = vr.querySelector('.blok'), kop = $('kopvraag'), op = blok.querySelector('.opties'), cp = vr.querySelector('.couplet p');
     if (!kop) return;
     var rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    var los = vr.classList.contains('los'), kMax = los ? 3.8 : 3.2, k = kMax, o = 0;
+    var los = vr.classList.contains('los'), kMax = los ? 3.6 : 3.2, k = kMax, o = 0;
     function past() { return blok.offsetHeight <= tekst.clientHeight + 1; }
     function zetKop() { kop.style.fontSize = k.toFixed(1) + 'rem'; }
     function zetOpties() { op.style.setProperty('--ot', o.toFixed(1) + 'rem'); }
@@ -561,7 +562,8 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
         if (o < 1.5) o = 1.5; zetOpties();
       }
       k = kMax; zetKop();
-      while (!past() && k > 1.9) { k -= .1; zetKop(); }
+      var kMin = los ? 3.2 : 2.8;
+      while (!past() && k > kMin) { k -= .1; zetKop(); }
       return { vorm: vorm, k: k, past: past(), hoogte: blok.offsetHeight };
     }
     var beste = null;
@@ -573,7 +575,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     while (op && !past() && o > 1.5) { o -= .1; zetOpties(); }
     if (!past()) blok.classList.add('krap');
     if (!past()) blok.classList.add('zonder-hint');
-    while (!past() && k > 1.5) { k -= .1; zetKop(); }
+    while (!past() && k > 2.2) { k -= .1; zetKop(); }
     if (op) {
       var een = op.classList.contains('een'), rijen = een ? op.children.length : Math.ceil(op.children.length / 2);
       var basis = Math.max.apply(null, Array.prototype.map.call(op.children, function (c) { return c.offsetHeight; })) / rem, ruimte = (tekst.clientHeight - blok.offsetHeight) / rem / rijen;
