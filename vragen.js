@@ -147,10 +147,8 @@
     return { sec: Math.max(0, overSec), max: TIJD, fase: 3 };
   }
   function heeftFragment(v) { return !!(v && (v.video || v.audio)); }
-  // Zo start de host een vraag: met fragment eerst, anders gewoon de index.
   function startVorm(i) { return heeftFragment(V[i]) ? { index: i, subfase: 'fragment' } : i; }
   function lees(p) { return (p && typeof p === 'object') ? { i: p.index, sub: p.subfase || null } : { i: p, sub: null }; }
-  // Code -101 t/m -107 = overzicht ronde 1-7; een index voorbij de laatste vraag = overzicht ronde 8.
   function overzichtRonde(i) { if (i <= -101 && i >= -100 - (LAATSTE - 1)) return -i - 100; if (i >= V.length) return LAATSTE; return 0; }
 
   function spelfout(gegeven, juist) {
@@ -184,7 +182,6 @@
   function letters(a) { return a.replace(/[^a-z]/gi, '').toLowerCase(); }
   function tussen(a, patroon, min, max) { var n = parseFloat(a.replace(patroon, '').replace(',', '.')); return !isNaN(n) && n >= min && n <= max; }
 
-  // Zelfde regels als isAntwoordJuistHost / isAntwoordJuistDeelnemer in origineel-v3.
   function isJuist(index, antw) {
     if (!antw) return false;
     var a = String(antw).trim().toLowerCase();
@@ -264,9 +261,7 @@
     return false;
   }
 
-  // Aantal goed van één speler over de vragen van..tot (inclusief).
   function punten(antw, van, tot) { var p = 0; antw = antw || {}; for (var i = van; i <= tot; i++) if (isJuist(i, antw[i])) p++; return p; }
-  // Ranglijst over alle vragen t/m index tot. Gelijke score = gelijke plek.
   function ranglijst(namen, alle, tot) {
     var sc = namen.map(function (n) { return { naam: n, p: punten(alle[n], 0, tot) }; })
       .sort(function (a, b) { return b.p - a.p || a.naam.localeCompare(b.naam); });
@@ -278,9 +273,7 @@
   function kaal(optie) { return String(optie).replace(/^[A-D]\)\s*/, ''); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pijlen(s) { return String(s).replace(/\s*->\s*/g, ' → '); }
-  // Het juiste antwoord zoals het op het scherm komt.
   function juistTekst(v) { return v.kort || pijlen(kaal(v.juist)); }
-  // Een gegeven antwoord netjes tonen.
   function antwoordTekst(v, a) {
     if (a === undefined || a === null || a === '') return '';
     if (v.type === 'volgorde') return pijlen(a);
@@ -289,7 +282,6 @@
     return String(a);
   }
 
-  // Kleur en teken per antwoordoptie: A-D, of vinkje/kruis bij waar/niet waar.
   function optieStijl(vraag, i) {
     if (vraag.opties.length === 2) return i === 0 ? { k: 'b', teken: 'vink' } : { k: 'a', teken: 'kruis' };
     return { k: 'abcd'[i % 4], teken: 'ABCD'[i % 4] };
