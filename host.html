@@ -109,7 +109,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 .tekst { display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 0; height: 100%; overflow: hidden; }
 .vraag.los .tekst { width: 100%; max-width: 84rem; text-align: center; }
 .blok { display: flex; flex-direction: column; gap: 2.2rem; }
-.blok h1 { font-size: 3.2rem; line-height: 1.18; font-weight: 700; }
+.blok h1 { font-size: 3.2rem; line-height: 1.18; font-weight: 700; white-space: pre-line; }
 .vraag.los .blok h1 { font-size: 3.6rem; }
 .blok h1:empty { display: none; }
 .opties { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: left; }
@@ -321,6 +321,14 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   var over = 45, totaal = 45, tik = null, pauze = false, wacht = null, wachtActie = null;
   var beginRonde = 1;
   if (DEMO) { var mr = /[?&]ronde=(\d)/.exec(location.search); if (mr && R[+mr[1]]) beginRonde = +mr[1]; }
+
+  function syncRondes(aantal) {
+    if (typeof aantal === 'number' && (aantal === 8 || aantal === 10 || aantal === 12)) {
+      Q.stelRondesIn(aantal);
+      V = Q.V;
+      R = Q.RONDES;
+    }
+  }
 
   function zendTijdSync() {
     socket.emit('sync-tijd', {
@@ -851,6 +859,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   });
 
   socket.on('update-status', function (d) {
+    syncRondes(d.rondes);
     if (typeof d.maxSpelers === 'number' && d.maxSpelers > 0) maxSpelers = d.maxSpelers;
     spelers = d.actieveDeelnemers || [];
     if (d.alleAntwoorden) antwoorden = d.alleAntwoorden;
