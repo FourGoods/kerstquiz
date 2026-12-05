@@ -120,9 +120,9 @@
     6: 'Wereldwijde Ronde',
     7: 'Spelronde',
     8: 'Schattingsronde',
-    9: 'Kerstrebusronde',
+    9: 'Beroemdhedenronde',
     10: 'Kennisronde',
-    11: 'Ronde 11',
+    11: 'Kerstrebusronde',
     12: 'Kennisronde'
   };
   var ALLE_RONDES = [null];
