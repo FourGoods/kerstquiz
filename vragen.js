@@ -1,5 +1,5 @@
 /* Quizrondje kerstquiz: gedeelde logica voor host en deelnemer.
-   - Alle 64 vragen (8 rondes) en de antwoordcontrole, 1-op-1 uit de quiz van de compagnon (origineel-v3).
+   - Alle vragen en de antwoordcontrole.
    - verbind(): echte Socket.IO-server als die er is, anders een demo zonder server.
    Socket-events en speciale codes zijn ongewijzigd:
    volgende-vraag (index, {index, subfase} of -101 t/m -107, 64 = overzicht ronde 8), toon-eindstand, enz. */
@@ -77,14 +77,14 @@
     {"r":8,"type":"keuze","vraag":"Nederlanders ruilen hun eigen huiskamer rond Kerst graag in voor het buitenland. Oostenrijk klinkt als de ultieme kersthotspot, maar klopt het dat dit land ook écht onze nummer één bestemming is?","opties":["Waar","Niet waar"],"juist":"Niet waar","beeld":"elementen/ronde_8/ronde8_vraag6_visueel_voorbeeld.jpg"},
     {"r":8,"type":"getal","vraag":"Kerst is verreweg het populairste decemberfeest in Nederland. Maar hoeveel procent van de Nederlandse bevolking viert Kerst eigenlijk? Je mag er 5% vanaf zitten.","opties":[],"juist":"85%","beeld":"elementen/ronde_8/ronde8_vraag7_visueel_voorbeeld.jpg"},
     {"r":8,"type":"getal","vraag":"De een vindt het pure kerstmagie, de ander een absolute kerstmisdaad. Hoeveel procent van de Nederlanders heeft de boom al staan vóór Sinterklaas? Je mag er 5% vanaf zitten.","opties":[],"juist":"25%","beeld":"elementen/ronde_8/ronde8_vraag8_visueel_voorbeeld.jpg"},
-    {"r":9,"type":"keuze","vraag":"Welke beroemdheid is samengevoegd met welk kerstfiguur?","opties":["A) Vin Diesel + De Grinch","B) Vin Diesel + Shrek","C) Dwayne Johnson + Shrek","D) Dwayne Johnson + De Grinch"],"juist":"D) Dwayne Johnson + De Grinch","beeld":"elementen/ronde_9/ronde9_vraag1_visueel_voorbeeld.jpg"},
-    {"r":9,"type":"keuze","vraag":"Welke beroemdheid is samengevoegd met welk kerstfiguur?","opties":["A) Chantal Janzen + Anna","B) Wendy van Dijk + Elsa","C) Chantal Janzen + Elsa","D) Wendy van Dijk + Anna"],"juist":"C) Chantal Janzen + Elsa","beeld":"elementen/ronde_9/ronde9_vraag2_visueel_voorbeeld.jpg"},
-    {"r":9,"type":"keuze","vraag":"Welke beroemdheid is samengevoegd met welk kerstfiguur?","opties":["A) Micky van de Ven + Richie Rich","B) Gareth Bale + Kevin McCallister","C) Micky van de Ven + Kevin McCallister","D) Gareth Bale + Richie Rich"],"juist":"C) Micky van de Ven + Kevin McCallister","beeld":"elementen/ronde_9/ronde9_vraag3_visueel_voorbeeld.jpg"},
-    {"r":9,"type":"keuze","vraag":"Welke beroemdheid is samengevoegd met welk kerstfiguur?","opties":["A) René van der Gijp + Harry","B) René van der Gijp + Marv","C) Rob Kamphues + Marv","D) Rob Kamphues + Harry"],"juist":"B) René van der Gijp + Marv","beeld":"elementen/ronde_9/ronde9_vraag4_visueel_voorbeeld.jpg"},
-    {"r":9,"type":"keuze","vraag":"Welke beroemdheid is samengevoegd met welk kerstfiguur?","opties":["A) Wiz Khalifa + Kerstkabouter","B) Snoop Dogg + Kerstkabouter","C) Snoop Dogg + Kerstelf","D) Wiz Khalifa + Kerstelf"],"juist":"C) Snoop Dogg + Kerstelf","beeld":"elementen/ronde_9/ronde9_vraag5_visueel_voorbeeld.jpg"},
-    {"r":9,"type":"keuze","vraag":"Welke beroemdheid is samengevoegd met welk kerstfiguur?","opties":["A) Dua Lipa + Sally","B) Dua Lipa + Emily","C) Kendall Jenner + Emily","D) Kendall Jenner + Sally"],"juist":"A) Dua Lipa + Sally","beeld":"elementen/ronde_9/ronde9_vraag6_visueel_voorbeeld.jpg"},
-    {"r":9,"type":"keuze","vraag":"Welke beroemdheid is samengevoegd met welk kerstfiguur?","opties":["A) Erling Haaland + Kerstgnoom","B) Erling Haaland + Kerstman","C) Kevin de Bruyne + Kerstman","D) Kevin de Bruyne + Kerstgnoom"],"juist":"D) Kevin de Bruyne + Kerstgnoom","beeld":"elementen/ronde_9/ronde9_vraag7_visueel_voorbeeld.jpg"},
-    {"r":9,"type":"keuze","vraag":"Welke beroemdheid is samengevoegd met welk kerstfiguur?","opties":["A) Cillian Murphy + Jack Skellington","B) Tom Holland + Jack Skellington","C) Cillian Murphy + Beetlejuice","D) Tom Holland + Beetlejuice"],"juist":"A) Cillian Murphy + Jack Skellington","beeld":"elementen/ronde_9/ronde9_vraag8_visueel_voorbeeld.jpg"},
+    {"r":9,"type":"keuze","vraag":"Welke beroemdheden zijn hier samengevoegd?","opties":["A) Vin Diesel + De Grinch","B) Vin Diesel + Shrek","C) Dwayne Johnson + Shrek","D) Dwayne Johnson + De Grinch"],"juist":"D) Dwayne Johnson + De Grinch","beeld":"elementen/ronde_9/ronde9_vraag1_visueel_voorbeeld.jpg"},
+    {"r":9,"type":"keuze","vraag":"Welke beroemdheden zijn hier samengevoegd?","opties":["A) Chantal Janzen + Anna","B) Wendy van Dijk + Elsa","C) Chantal Janzen + Elsa","D) Wendy van Dijk + Anna"],"juist":"C) Chantal Janzen + Elsa","beeld":"elementen/ronde_9/ronde9_vraag2_visueel_voorbeeld.jpg"},
+    {"r":9,"type":"keuze","vraag":"Welke beroemdheden zijn hier samengevoegd?","opties":["A) Micky van de Ven + Richie Rich","B) Gareth Bale + Kevin McCallister","C) Micky van de Ven + Kevin McCallister","D) Gareth Bale + Richie Rich"],"juist":"C) Micky van de Ven + Kevin McCallister","beeld":"elementen/ronde_9/ronde9_vraag3_visueel_voorbeeld.jpg"},
+    {"r":9,"type":"keuze","vraag":"Welke beroemdheden zijn hier samengevoegd?","opties":["A) René van der Gijp + Harry","B) René van der Gijp + Marv","C) Rob Kamphues + Marv","D) Rob Kamphues + Harry"],"juist":"B) René van der Gijp + Marv","beeld":"elementen/ronde_9/ronde9_vraag4_visueel_voorbeeld.jpg"},
+    {"r":9,"type":"keuze","vraag":"Welke beroemdheden zijn hier samengevoegd?","opties":["A) Wiz Khalifa + Kerstkabouter","B) Snoop Dogg + Kerstkabouter","C) Snoop Dogg + Kerstelf","D) Wiz Khalifa + Kerstelf"],"juist":"C) Snoop Dogg + Kerstelf","beeld":"elementen/ronde_9/ronde9_vraag5_visueel_voorbeeld.jpg"},
+    {"r":9,"type":"keuze","vraag":"Welke beroemdheden zijn hier samengevoegd?","opties":["A) Dua Lipa + Sally","B) Dua Lipa + Emily","C) Kendall Jenner + Emily","D) Kendall Jenner + Sally"],"juist":"A) Dua Lipa + Sally","beeld":"elementen/ronde_9/ronde9_vraag6_visueel_voorbeeld.jpg"},
+    {"r":9,"type":"keuze","vraag":"Welke beroemdheden zijn hier samengevoegd?","opties":["A) Erling Haaland + Kerstgnoom","B) Erling Haaland + Kerstman","C) Kevin de Bruyne + Kerstman","D) Kevin de Bruyne + Kerstgnoom"],"juist":"D) Kevin de Bruyne + Kerstgnoom","beeld":"elementen/ronde_9/ronde9_vraag7_visueel_voorbeeld.jpg"},
+    {"r":9,"type":"keuze","vraag":"Welke beroemdheden zijn hier samengevoegd?","opties":["A) Cillian Murphy + Jack Skellington","B) Tom Holland + Jack Skellington","C) Cillian Murphy + Beetlejuice","D) Tom Holland + Beetlejuice"],"juist":"A) Cillian Murphy + Jack Skellington","beeld":"elementen/ronde_9/ronde9_vraag8_visueel_voorbeeld.jpg"},
     {"r":10,"type":"keuze","vraag":"Hulst en maretak zijn typische winterplanten met een eigen symboliek. Waar hangt men traditiegetrouw een maretak (ook wel mistletoe genoemd) op?","opties":["A) Boven een deuropening","B) In de schoorsteen","C) Onder de kersttafel","D) Aan de voordeurbel"],"juist":"A) Boven een deuropening","beeld":"elementen/ronde_10/ronde10_vraag1_visueel_voorbeeld.jpg"},
     {"r":10,"type":"getal","vraag":"Op hoeveel graden noorderbreedte ligt de geografische Noordpool?","opties":[],"juist":"90","beeld":"elementen/ronde_10/ronde10_vraag2_visueel_voorbeeld.jpg"},
     {"r":10,"type":"keuze","vraag":"In welk jaar werd het beroemde kerstlied Stille Nacht (Stille Nacht, heilige Nacht) voor het eerst uitgevoerd in Oostenrijk?","opties":["A) 1718","B) 1818","C) 1888","D) 1918"],"juist":"B) 1818","beeld":"elementen/ronde_10/ronde10_vraag3_visueel_voorbeeld.jpg"},
@@ -120,18 +120,34 @@
     6: 'Wereldwijde Ronde',
     7: 'Spelronde',
     8: 'Schattingsronde',
-    9: 'Ronde 9',
-    10: 'Ronde 10',
+    9: 'Kerstrebusronde',
+    10: 'Kennisronde',
     11: 'Ronde 11',
-    12: 'Ronde 12'
+    12: 'Kennisronde'
   };
-  var RONDES = [null];
+  var ALLE_RONDES = [null];
   V.forEach(function (v, i) {
-    var r = RONDES[v.r] || (RONDES[v.r] = { nr: v.r, van: i, tot: i, naam: NAMEN[v.r] || '' });
+    var r = ALLE_RONDES[v.r] || (ALLE_RONDES[v.r] = { nr: v.r, van: i, tot: i, naam: NAMEN[v.r] || '' });
     r.tot = i; v.nr = i - r.van + 1;
   });
-  RONDES.forEach(function (r) { if (r) r.aantal = r.tot - r.van + 1; });
-  var LAATSTE = RONDES.length - 1;
+  ALLE_RONDES.forEach(function (r) { if (r) r.aantal = r.tot - r.van + 1; });
+
+  var actieveRondes = 8;
+  var RONDES = ALLE_RONDES.slice(0, actieveRondes + 1);
+  var LAATSTE = actieveRondes;
+  var actieveVragen = V.filter(function (v) { return v.r <= actieveRondes; });
+
+  function stelRondesIn(aantalRondes) {
+    var n = Number(aantalRondes);
+    if (n !== 8 && n !== 10 && n !== 12) n = 8;
+    actieveRondes = n;
+    RONDES = ALLE_RONDES.slice(0, actieveRondes + 1);
+    LAATSTE = actieveRondes;
+    actieveVragen = V.filter(function (v) { return v.r <= actieveRondes; });
+    window.QR.RONDES = RONDES;
+    window.QR.LAATSTE = LAATSTE;
+    window.QR.V = actieveVragen;
+  }
 
   var MISTLETOE_VARIANTEN = [
     'mistletoe',
@@ -183,9 +199,9 @@
     return { sec: Math.max(0, overSec), max: TIJD, fase: 3 };
   }
   function heeftFragment(v) { return !!(v && (v.video || v.audio)); }
-  function startVorm(i) { return heeftFragment(V[i]) ? { index: i, subfase: 'fragment' } : i; }
+  function startVorm(i) { return heeftFragment(actieveVragen[i]) ? { index: i, subfase: 'fragment' } : i; }
   function lees(p) { return (p && typeof p === 'object') ? { i: p.index, sub: p.subfase || null } : { i: p, sub: null }; }
-  function overzichtRonde(i) { if (i <= -101 && i >= -100 - (LAATSTE - 1)) return -i - 100; if (i >= V.length) return LAATSTE; return 0; }
+  function overzichtRonde(i) { if (i <= -101 && i >= -100 - (LAATSTE - 1)) return -i - 100; if (i >= actieveVragen.length) return LAATSTE; return 0; }
 
   function spelfout(gegeven, juist) {
     var a = String(gegeven || '').trim().toLowerCase().replace(/^[.]+|[.]+$/g, '').trim();
@@ -375,7 +391,7 @@
   function teken(t) { return ICOON[t] || esc(t); }
 
   function voorbeeld(i, goed) {
-    var v = V[i];
+    var v = actieveVragen[i];
     switch (v.type) {
       case 'keuze':
         if (goed) return v.opties.filter(function (o) { return isJuist(i, o); })[0];
@@ -462,18 +478,18 @@
 
   function autopiloot(sv) {
     var t = null, basis = sv.handel;
-    function soloVorm(i) { return heeftFragment(V[i]) ? { index: i, subfase: 'vraag' } : i; }
+    function soloVorm(i) { return heeftFragment(actieveVragen[i]) ? { index: i, subfase: 'vraag' } : i; }
     function na(ms) { clearTimeout(t); t = setTimeout(volgende, SNEL ? Math.min(ms, 900) : ms); }
     function volgende() {
       var i = lees(sv.s.idx).i, r = overzichtRonde(i);
       if (r === LAATSTE) return basis('toon-eindstand');
       if (r) { basis('volgende-vraag', soloVorm(RONDES[r + 1].van)); return plan(); }
-      var ronde = RONDES[V[i].r];
+      var ronde = RONDES[actieveVragen[i].r];
       if (i < ronde.tot) basis('volgende-vraag', soloVorm(i + 1));
-      else basis('volgende-vraag', ronde.nr === LAATSTE ? V.length : -(100 + ronde.nr));
+      else basis('volgende-vraag', ronde.nr === LAATSTE ? actieveVragen.length : -(100 + ronde.nr));
       plan();
     }
-    function plan() { var i = lees(sv.s.idx).i; if (i >= 0 && i < V.length) na((tijd(i) + 2) * 1000); else if (overzichtRonde(i)) na(12000); }
+    function plan() { var i = lees(sv.s.idx).i; if (i >= 0 && i < actieveVragen.length) na((tijd(i) + 2) * 1000); else if (overzichtRonde(i)) na(12000); }
     sv.handel = function (ev, d) {
       basis(ev, d);
       if (ev === 'registreer-deelnemer' && sv.s.idx === -1) { clearTimeout(t); t = setTimeout(function () { basis('volgende-vraag', 0); plan(); }, 3000); }
@@ -524,7 +540,8 @@
   }
 
   window.QR = {
-    V: V, RONDES: RONDES, LAATSTE: LAATSTE, TIJD: TIJD, KIJK: KIJK, WACHT: WACHT, OVERZICHT: OVERZICHT, SNEL: SNEL,
+    V: actieveVragen, RONDES: RONDES, LAATSTE: LAATSTE, TIJD: TIJD, KIJK: KIJK, WACHT: WACHT, OVERZICHT: OVERZICHT, SNEL: SNEL,
+    stelRondesIn: stelRondesIn,
     tijd: tijd, geheugenWeergave: geheugenWeergave, isGeheugen: isGeheugen, heeftFragment: heeftFragment, startVorm: startVorm, lees: lees, overzichtRonde: overzichtRonde,
     isJuist: isJuist, punten: punten, ranglijst: ranglijst, voorbeeld: voorbeeld,
     kaal: kaal, esc: esc, juistTekst: juistTekst, antwoordTekst: antwoordTekst, optieStijl: optieStijl, teken: teken, ICOON: ICOON, verbind: verbind
