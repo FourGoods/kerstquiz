@@ -69,7 +69,7 @@ label { font-size: 15px; font-weight: 700; color: var(--zacht); }
 .balk { flex: none; height: 6px; margin: 8px 0 14px; border-radius: 99px; background: rgba(255, 255, 255, .14); overflow: hidden; }
 .balk i { display: block; height: 100%; border-radius: 99px; background: var(--geel); transform-origin: left; transition: transform 1s linear, background-color 300ms ease; }
 .balk.krap i { background: var(--rood); }
-.vraagtekst { font: 700 19px/1.3 var(--font-kop); letter-spacing: -0.01em; margin-bottom: 14px; }
+.vraagtekst { font: 700 19px/1.3 var(--font-kop); letter-spacing: -0.01em; margin-bottom: 14px; white-space: pre-line; }
 .vraagtekst:empty { display: none; }
 .uitleg { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--zacht); margin-bottom: 10px; }
 .uitleg b { color: var(--ink); }
@@ -191,6 +191,22 @@ button.teg:active { transform: scale(.95); }
   try { if (/[?&]nieuw/.test(location.search)) localStorage.removeItem(SLEUTEL); naam = localStorage.getItem(SLEUTEL) || ''; } catch (e) {}
   var idx = -1, sub = null, eind = false, tussenstandRonde = null, alle = {}, spelers = [], eigen = {}, over = Q.TIJD, totaal = Q.TIJD, pauze = false, getoond = null, om = {}, kamerVolMelding = '';
   var actieveGeheugenFase = null;
+
+  function syncRondes(aantal) {
+    if (typeof aantal === 'number' && (aantal === 8 || aantal === 10 || aantal === 12)) {
+      Q.stelRondesIn(aantal);
+      V = Q.V;
+      R = Q.RONDES;
+    }
+  }
+
+  function rondeLabel(r) {
+    var ro = R[r];
+    if (!ro || !ro.naam) return 'Ronde ' + r;
+    var laag = ro.naam.toLowerCase();
+    if (laag.indexOf('ronde ' + r) === 0 || laag.indexOf('ronde') !== -1) return ro.naam;
+    return 'Ronde ' + r + ' · ' + ro.naam;
+  }
 
   function bewaar(n) { naam = n; try { n ? localStorage.setItem(SLEUTEL, n) : localStorage.removeItem(SLEUTEL); } catch (e) {} $('wie').textContent = n; }
   function toon(html) { scherm.className = ''; scherm.innerHTML = '<div class="in">' + html + '</div>'; window.scrollTo(0, 0); }
@@ -563,7 +579,7 @@ button.teg:active { transform: scale(.95); }
         '<span class="pt">' + s.p + ' <small>/ ' + gespeeld + '</small></span>' +
         '</li>';
     }).join('');
-    toon('<div class="stand-scherm"><span class="chip">Tussenstand · Ronde ' + r + (ro.naam ? ' · ' + esc(ro.naam) : '') + '</span>' +
+    toon('<div class="stand-scherm"><span class="chip">Tussenstand · ' + esc(rondeLabel(r)) + '</span>' +
       '<h1 style="margin-top:10px">Tussenstand na ronde ' + r + '</h1>' +
       '<div class="totaal" style="margin-top:12px"><div>Jouw score<b>' + standData.punten + ' van ' + gespeeld + '</b></div><div>Jouw plek<b>' + standData.plek + 'e van ' + standData.van + '</b></div></div>' +
       '<ol class="stand-lijst">' + rijen + '</ol>' +
@@ -581,7 +597,7 @@ button.teg:active { transform: scale(.95); }
     }
     var deel = goed / ro.aantal, zin = deel === 1 ? 'Alles goed!' : deel >= .75 ? 'Sterke ronde' : deel >= .375 ? 'Lekker bezig' : 'De volgende ronde wordt beter';
     var st = mijnStand(ro.tot);
-    toon('<div><span class="chip">Ronde ' + r + (ro.naam ? ' · ' + esc(ro.naam) : '') + '</span>' +
+    toon('<div><span class="chip">' + esc(rondeLabel(r)) + '</span>' +
       '<div class="score"><b>' + goed + '/' + ro.aantal + '</b><span><strong>' + zin + '</strong>' + esc(naam) + ', dit zijn jouw antwoorden.</span></div>' +
       '<div class="totaal"><div>Totaal<b>' + st.punten + ' van ' + (ro.tot + 1) + '</b></div><div>Jouw plek<b>' + st.plek + 'e van ' + st.van + '</b></div></div>' +
       '<ol class="uitslag">' + rijen + '</ol>' +
@@ -630,6 +646,7 @@ button.teg:active { transform: scale(.95); }
   });
 
   socket.on('update-status', function (d) {
+    syncRondes(d.rondes);
     var vorigeIdx = idx;
     zet(d.huidigeVraagIndex);
     eind = !!d.toonEindstand;
