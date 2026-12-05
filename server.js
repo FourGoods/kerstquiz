@@ -15,17 +15,23 @@ const UUR_MS = 60 * 60 * 1000;
 const DAG_MS = 24 * UUR_MS;
 const GELDIG_NA_AANKOOP_MS = 30 * DAG_MS;
 const SPEELDUUR_NA_OPENEN_MS = 48 * UUR_MS;
+const GELDIGE_RONDES = [8, 10, 12];
 
 // Gebruik KAMERS_BESTAND (bijv. op Render Persistent Disk) of standaard ./data/kamers.json
 const KAMERS_BESTAND = process.env.KAMERS_BESTAND || path.join(__dirname, 'data', 'kamers.json');
 
 const kamers = new Map();
 
+function normaliseerRondes(waarde) {
+  const n = Number(waarde);
+  return GELDIGE_RONDES.includes(n) ? n : 8;
+}
+
 function maakKamer({ code, rondes = 8, maxSpelers = 25, gekochtOp = Date.now() }) {
   const gekochtTs = Number(gekochtOp) || Date.now();
   return {
     code: String(code).trim().toUpperCase(),
-    rondes: Number(rondes) || 8,
+    rondes: normaliseerRondes(rondes),
     maxSpelers: Number(maxSpelers) || 25,
     gekochtOp: gekochtTs,
     geldigTot: gekochtTs + GELDIG_NA_AANKOOP_MS,
@@ -60,7 +66,8 @@ function laadKamers() {
         kamers.set(basis.code, {
           ...basis,
           ...k,
-          code: basis.code
+          code: basis.code,
+          rondes: normaliseerRondes(k.rondes !== undefined ? k.rondes : basis.rondes)
         });
       }
     });
@@ -133,7 +140,7 @@ function start48UursKlokIndienNodig(kamer) {
 function huidigeStatusPayload(kamer) {
   return {
     kamerCode: kamer.code,
-    rondes: kamer.rondes,
+    rondes: normaliseerRondes(kamer.rondes),
     maxSpelers: kamer.maxSpelers,
     gekochtOp: kamer.gekochtOp,
     geldigTot: kamer.geldigTot,
