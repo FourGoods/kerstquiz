@@ -122,7 +122,7 @@ function beoordeelKamer(kamer) {
     return {
       ok: false,
       reden: 'verlopen_48u',
-      melding: 'De speeltijd van 48 uur na het openen van de quiz is verstreken.'
+      melding: 'De speeltijd van 48 uur na het starten van de quiz is verstreken.'
     };
   }
   return { ok: true, kamer };
@@ -192,7 +192,6 @@ app.post('/api/kamers', (req, res) => {
 
 io.on('connection', (socket) => {
   const kamerCode = String(socket.handshake.query.kamer || '').trim().toUpperCase();
-  const rol = socket.handshake.query.rol === 'host' ? 'host' : 'deelnemer';
 
   const check = beoordeelKamer(kamers.get(kamerCode));
   if (!check.ok) {
@@ -204,10 +203,6 @@ io.on('connection', (socket) => {
   const kamer = check.kamer;
   socket.join(kamer.code);
 
-  if (rol === 'host') {
-    start48UursKlokIndienNodig(kamer);
-  }
-
   let gekoppeldeNaam = null;
   socket.emit('update-status', huidigeStatusPayload(kamer));
 
@@ -217,7 +212,6 @@ io.on('connection', (socket) => {
       socket.emit('kamer-fout', { reden: toegang.reden, melding: toegang.melding });
       return;
     }
-    start48UursKlokIndienNodig(kamer);
 
     const schoon = String(naam || '').trim().replace(/\s+/g, ' ');
     if (!schoon) return;
