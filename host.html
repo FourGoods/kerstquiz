@@ -259,6 +259,16 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 .zij .site span { display: block; font-size: 1.5rem; font-weight: 600; color: var(--zacht); }
 .zij .site b { display: block; margin-top: .3rem; font: 800 2.6rem/1 var(--font-kop); color: var(--geel); }
 
+.bevestig-laag { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 3rem; background: rgba(5, 6, 15, .78); backdrop-filter: blur(.6rem); animation: in 220ms var(--ease) both; }
+.bevestig-laag[hidden] { display: none; }
+.bevestig-kaart { width: 100%; max-width: 56rem; padding: 3.2rem 3.6rem; border-radius: 2rem; background: var(--kaart); box-shadow: 0 0 0 .12rem var(--lijn) inset, 0 3rem 7rem -2rem rgba(0, 0, 0, .9); text-align: center; display: grid; gap: 1.6rem; }
+.bevestig-kaart h2 { font-size: 3.2rem; font-weight: 800; line-height: 1.15; }
+.bevestig-kaart p { font-size: 1.9rem; line-height: 1.45; color: var(--zacht); }
+.bevestig-acties { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem; margin-top: .8rem; }
+.knop-secundair { display: inline-flex; align-items: center; justify-content: center; min-height: 3.3em; padding: 0 1.8em; border: 0; border-radius: 999px; background: var(--kaart-2); box-shadow: 0 0 0 .1rem var(--lijn) inset; color: var(--ink); font-size: 1.5rem; font-weight: 700; cursor: pointer; transition: background-color 180ms ease, transform 160ms var(--ease); }
+.knop-secundair:hover, .knop-secundair:focus-visible { background: rgba(255, 255, 255, .14); }
+.knop-secundair:active { transform: scale(.97); }
+
 .bed { position: absolute; right: 1.1rem; bottom: 1.1rem; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: .8rem; }
 .bed-knop { width: 2.9rem; height: 2.9rem; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: rgba(31, 33, 71, .9); color: var(--zacht); box-shadow: 0 0 0 .1rem var(--lijn) inset; opacity: .5; transition: opacity 200ms ease, background-color 200ms ease, color 200ms ease; }
 .bed-knop .icoon { width: 1.9rem; height: 1.9rem; stroke-width: 2.6; }
@@ -291,6 +301,17 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   </header>
 
   <main id="scherm"></main>
+
+  <div class="bevestig-laag" id="bevestig-start" role="dialog" aria-modal="true" aria-labelledby="bevestig-titel" hidden>
+    <div class="bevestig-kaart">
+      <h2 id="bevestig-titel">Weet je zeker dat je de quiz wilt starten?</h2>
+      <p>Na het starten kan de quiz nog 48 uur gespeeld worden. Zorg dat iedereen klaarstaat om mee te doen.</p>
+      <div class="bevestig-acties">
+        <button type="button" class="knop-secundair" id="bevestig-annuleer">Nog even wachten</button>
+        <button type="button" class="knop" id="bevestig-door">Ja, start de quiz <span class="pijl"><svg class="icoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+      </div>
+    </div>
+  </div>
 
   <div class="bed" id="bed">
     <div class="bed-menu" id="bed-menu" hidden>
@@ -387,6 +408,12 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     plek.innerHTML = '<span>Ronde ' + r + '</span><span class="punt"></span><b>' + tekst + '</b>' + streep;
   }
 
+  function sluitStartBevestiging() {
+    var laag = $('bevestig-start');
+    if (laag) laag.hidden = true;
+    if ($('start')) $('start').focus();
+  }
+
   function lobby() {
     stop(); zetFase('lobby'); plek.innerHTML = '';
     var deelnemerUrl = new URL('deelnemer.html', location.href);
@@ -405,7 +432,30 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
         '<div class="wolk" id="wolk-r"></div>' +
       '</div>');
     if (window.QRCode) new QRCode($('qr'), { text: adres, width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M });
-    $('start').onclick = function () { if (fase === 'lobby') intro(beginRonde); };
+
+    var laag = $('bevestig-start');
+    var annuleerKnop = $('bevestig-annuleer');
+    var doorKnop = $('bevestig-door');
+
+    $('start').onclick = function () {
+      if (fase !== 'lobby') return;
+      if (!laag) {
+        intro(beginRonde);
+        return;
+      }
+      laag.hidden = false;
+      if (doorKnop) doorKnop.focus();
+    };
+    if (annuleerKnop) {
+      annuleerKnop.onclick = sluitStartBevestiging;
+    }
+    if (doorKnop) {
+      doorKnop.onclick = function () {
+        if (laag) laag.hidden = true;
+        if (fase === 'lobby') intro(beginRonde);
+      };
+    }
+
     $('start').focus();
     getoondeNamen = [];
     lobbyNamen();
@@ -929,7 +979,12 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   $('b-scherm').onclick = function () { zetMenu(false); volledig(); };
   $('b-reset').onclick = function () { zetMenu(false); if (confirm('Opnieuw beginnen? Alle spelers en antwoorden worden gewist.')) socket.emit('reset-quiz'); };
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { zetMenu(false); return; }
+    if (e.key === 'Escape') {
+      var laag = $('bevestig-start');
+      if (laag && !laag.hidden) { sluitStartBevestiging(); return; }
+      zetMenu(false);
+      return;
+    }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest && e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) return;
     var k = e.key.toLowerCase();
