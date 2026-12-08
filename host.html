@@ -852,9 +852,14 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     stop(); zetFase('onthul'); idx = i;
     var v = V[i];
     zetPlek(v.r, 'Het antwoord', i);
+    var fragmentTekst = i === 24
+      ? 'Het hele fragment uit de kerstfilm A Christmas Carol.'
+      : i === 25
+        ? 'Het hele fragment uit de kerstfilm Home Alone.'
+        : 'Het hele fragment.';
     toon('<div class="fragment"><div class="film"><video id="media" src="' + encodeURI(v.videoAntw) + '" preload="auto" playsinline controls></video>' +
       '<button class="knop speelknop" id="speel" type="button" hidden>Start het hele fragment <span class="pijl">' + Q.ICOON.speel + '</span></button></div>' +
-      '<p class="context">' + Q.ICOON.vink + '<span>Het hele fragment.</span></p></div>');
+      '<p class="context">' + Q.ICOON.vink + '<span>' + esc(fragmentTekst) + '</span></p></div>');
     speelMedia(function () { if (fase === 'onthul' && idx === i) verder(); });
     if (SNEL) straks(verder, 0, 1200);
   }
