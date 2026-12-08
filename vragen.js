@@ -8,8 +8,9 @@
 
   var TIJD = 45, TIJD_GEHEUGEN = 80; // seconden per vraag
   var KIJK = 30, WACHT = 5;          // geheugenvragen: 30 s kijken, 5 s niets, daarna 45 s antwoorden
-  var TIJD_VOLGORDE_GEHEUGEN = 75;   // ronde 7 vraag 3 & 4: 20 s onthouden + 55 s invullen
-  var KIJK_VOLGORDE_GEHEUGEN = 20;
+  var TIJD_VOLGORDE_GEHEUGEN = 75;   // ronde 7 vraag 3 & 4: 25 s onthouden + 50 s invullen
+  var KIJK_VOLGORDE_GEHEUGEN = 25;
+  var KIJK_EMO_GEHEUGEN = 25;       // ronde 7 vraag 7 & 8: 25 s onthouden + 50 s selecteren
   var OVERZICHT = 40;                // seconden dat het antwoordoverzicht blijft staan
   var SNEL = /[?&]snel\b/.test(location.search); // alleen voor testen: alles loopt versneld
 
@@ -65,14 +66,14 @@
     {"r":6,"type":"keuze","vraag":"In welk van deze landen valt Kerstmis midden in de zomer?","opties":["A) Canada","B) Mexico","C) Australië","D) Japan"],"juist":"C) Australië","beeld":"elementen/ronde_6/ronde6_vraag8_visueel_voorbeeld.jpg"},
     {"r":7,"type":"tekst","vraag":"Welk overeenkomstig woord kan voor deze 3 woorden worden geplaatst?","opties":["boom","stol","krans"],"juist":"Kerst"},
     {"r":7,"type":"tekst","vraag":"Welk overeenkomstig woord kan voor deze 3 woorden worden geplaatst?","opties":["pop","vlok","bal"],"juist":"Sneeuw"},
-    {"r":7,"type":"boodschappen","vraag":"Onthoud de volgorde van het volgende boodschappenlijstje.","opties":[],"juist":"1. Stokbrood, 2. Roomboter, 3. Champignons, 4. Champagne, 5. Gourmetvlees, 6. Aardappelen, 7. Glühwein, 8. Brie","lijst":["Stokbrood","Roomboter","Champignons","Champagne","Gourmetvlees","Aardappelen","Glühwein","Brie"],"schud":["Champagne","Gourmetvlees","Brie","Aardappelen","Stokbrood","Glühwein","Roomboter","Champignons"],"kort":"Stokbrood, Roomboter, Champignons, Champagne, Gourmetvlees, Aardappelen, Glühwein, Brie","vraag2":"Zet de boodschappen terug in de juiste volgorde"},
-    {"r":7,"type":"boodschappen","vraag":"Onthoud de volgorde van het volgende boodschappenlijstje.","opties":[],"juist":"1. Kerststol, 2. Rollade, 3. Zalm, 4. Bladerdeeg, 5. Wijn, 6. Satésaus, 7. Krieltjes, 8. Komkommer","lijst":["Kerststol","Rollade","Zalm","Bladerdeeg","Wijn","Satésaus","Krieltjes","Komkommer"],"schud":["Bladerdeeg","Satésaus","Komkommer","Wijn","Rollade","Krieltjes","Kerststol","Zalm"],"kort":"Kerststol, Rollade, Zalm, Bladerdeeg, Wijn, Satésaus, Krieltjes, Komkommer","vraag2":"Zet de boodschappen terug in de juiste volgorde"},
-    {"r":7,"type":"anagram","vraag":"Zet de letters in de goede volgorde zodat het juiste woord ontstaat:","opties":[],"juist":"Maretak","letters":["T","E","M","L","I","E","S","T","O"]},
+    {"r":7,"type":"boodschappen","vraag":"Onthoud de volgorde van het volgende boodschappenlijstje. Je kan hier 2 punten verdienen!","opties":[],"juist":"1. Stokbrood, 2. Roomboter, 3. Champignons, 4. Champagne, 5. Gourmetvlees, 6. Aardappelen, 7. Glühwein, 8. Brie","lijst":["Stokbrood","Roomboter","Champignons","Champagne","Gourmetvlees","Aardappelen","Glühwein","Brie"],"schud":["Champagne","Gourmetvlees","Brie","Aardappelen","Stokbrood","Glühwein","Roomboter","Champignons"],"kort":"Stokbrood, Roomboter, Champignons, Champagne, Gourmetvlees, Aardappelen, Glühwein, Brie","vraag2":"Zet de boodschappen terug in de juiste volgorde"},
+    {"r":7,"type":"boodschappen","vraag":"Onthoud de volgorde van het volgende boodschappenlijstje. Je kan hier 2 punten verdienen!","opties":[],"juist":"1. Kerststol, 2. Rollade, 3. Zalm, 4. Bladerdeeg, 5. Wijn, 6. Satésaus, 7. Krieltjes, 8. Komkommer","lijst":["Kerststol","Rollade","Zalm","Bladerdeeg","Wijn","Satésaus","Krieltjes","Komkommer"],"schud":["Bladerdeeg","Satésaus","Komkommer","Wijn","Rollade","Krieltjes","Kerststol","Zalm"],"kort":"Kerststol, Rollade, Zalm, Bladerdeeg, Wijn, Satésaus, Krieltjes, Komkommer","vraag2":"Zet de boodschappen terug in de juiste volgorde"},
+    {"r":7,"type":"anagram","vraag":"Zet de letters in de goede volgorde zodat het juiste woord ontstaat:","opties":[],"juist":"Maretak","letters":["K","R","A","M","E","T","A"]},
     {"r":7,"type":"anagram","vraag":"Zet de letters in de goede volgorde zodat het juiste woord ontstaat:","opties":[],"juist":"Arrenslee","letters":["R","E","S","E","N","A","L","E","R"]},
-    {"r":7,"type":"emoticons_geheugen","vraag":"Onthoud goed welke 12 kerstemoticons je hieronder ziet!","opties":[],"juist":"🌟 🍷 🛷 🎶","em12":["🎄","⛄","🦌","🎁","🔔","🧦","🕯️","🍪","⭐","🎅","❄️","🎀"],"em16":["🎄","🌟","⛄","🍷","🦌","🎁","🔔","🧦","🛷","🕯️","🍪","⭐","🎅","❄️","🎀","🎶"],"nieuw":["🌟","🍷","🛷","🎶"],"vraag2":"Welke 4 emoticons hierbij zijn gekomen?"},
-    {"r":7,"type":"emoticons_geheugen","vraag":"Onthoud goed welke 12 kerstemoticons je hieronder ziet!","opties":[],"juist":"🥂 🧣 👼 🎺","em12":["🎅","🍪","🎀","🎄","⭐","🧦","⛄","🕯️","❄️","🔔","🦌","🎁"],"em16":["🎅","🍪","🎀","🥂","🎄","🧣","⭐","🧦","⛄","🕯️","❄️","👼","🔔","🎺","🦌","🎁"],"nieuw":["🥂","🧣","👼","🎺"],"vraag2":"Welke 4 emoticons hierbij zijn gekomen?"},
+    {"r":7,"type":"emoticons_geheugen","vraag":"Onthoud goed welke 12 kerstemoticons je hieronder ziet!","opties":[],"juist":"🌟 🍷 🛷 🎶","em12":["🎄","⛄","🦌","🎁","🔔","🧦","🕯️","🍪","⭐","🎅","❄️","🎀"],"em16":["🎄","🌟","⛄","🍷","🦌","🎁","🔔","🧦","🛷","🕯️","🍪","⭐","🎅","❄️","🎀","🎶"],"nieuw":["🌟","🍷","🛷","🎶"],"vraag2":"Welke 4 emoticons hierbij zijn gekomen? Je kan hier 2 punten verdienen!"},
+    {"r":7,"type":"emoticons_geheugen","vraag":"Onthoud goed welke 12 kerstemoticons je hieronder ziet!","opties":[],"juist":"🥂 🧣 👼 🎺","em12":["🎅","🍪","🎀","🎄","⭐","🧦","⛄","🕯️","❄️","🔔","🦌","🎁"],"em16":["🎅","🍪","🎀","🥂","🎄","🧣","⭐","🧦","⛄","🕯️","❄️","👼","🔔","🎺","🦌","🎁"],"nieuw":["🥂","🧣","👼","🎺"],"vraag2":"Welke 4 emoticons hierbij zijn gekomen? Je kan hier 2 punten verdienen!"},
     {"r":8,"type":"getal","vraag":"Elk jaar in december stromen de tuincentra en kraampjes vol met kerstbomen. Maar hoeveel kerstbomen worden er jaarlijks ongeveer verkocht in Nederland? Je mag er 150.000 vanaf zitten.","opties":[],"juist":"2.500.000","beeld":"elementen/ronde_8/ronde8_vraag1_visueel_voorbeeld.jpg"},
-    {"r":8,"type":"getal","vraag":"Nederlanders staan bekend om hun zuinigheid, maar met kerst maken we graag een uitzondering. Hoeveel geeft de gemiddelde Nederlander uit aan kerstcadeaus? Je mag er € 25 naast zitten!","opties":[],"juist":"€325","beeld":"elementen/ronde_8/ronde8_vraag2_visueel_voorbeeld.jpg"},
+    {"r":8,"type":"getal","vraag":"Hoeveel geeft de gemiddelde Nederlander uit aan kerstcadeaus? Je mag er € 25 naast zitten!","opties":[],"juist":"€325","beeld":"elementen/ronde_8/ronde8_vraag2_visueel_voorbeeld.jpg"},
     {"r":8,"type":"volgorde","vraag":"Zet deze kerstmijlpalen in de juiste chronologische volgorde:","opties":["A) Rudolph het roodneuzige rendier wordt bedacht door een warenhuismedewerker in Chicago.","B) In een gedicht verschijnen voor het eerst rendieren met namen die een slee trekken.","C) Coca-Cola lanceert een reclamecampagne met de vrolijke Kerstman in een rood pak.","D) Louis Prang begint in Amerika als eerste met de massaproductie van kerstkaarten."],"juist":"B -> D -> C -> A","beeld":"elementen/ronde_8/ronde8_vraag3_visueel_voorbeeld.jpg","volg":"BDCA","kort":"B → D → C → A"},
     {"r":8,"type":"volgorde","vraag":"Zet deze kerstmijlpalen in de juiste chronologische volgorde:","opties":["A) Edward Johnson hangt voor het eerst elektrische lampjes in een kerstboom.","B) De eerste commerciële kerstkaart wordt gedrukt door Sir Henry Cole in Engeland.","C) De eerste kunstkerstbomen worden commercieel verkocht.","D) De adventskrans wordt uitgevonden door theoloog Johann Wichern in Hamburg."],"juist":"D (1839) → B (1843) → A (1882) → C (1930)","beeld":"elementen/ronde_8/ronde8_vraag4_visueel_voorbeeld.jpg","volg":"DBAC","kort":"D (1839) → B (1843) → A (1882) → C (1930)"},
     {"r":8,"type":"keuze","vraag":"Nederland staat bekend als handelsland. Maar klopt het dat Nederland op China na de grootste exporteur van kerstdecoratie ter wereld is?","opties":["Waar","Niet waar"],"juist":"Waar","beeld":"elementen/ronde_8/ronde8_vraag5_visueel_voorbeeld.jpg"},
@@ -216,12 +217,13 @@
 
   function isGeheugen(i) { return i === 50 || i === 51 || i === 54 || i === 55; }
   function isVolgordeGeheugen(i) { return i === 50 || i === 51; }
+  function isEmojiGeheugen(i) { return i === 54 || i === 55; }
   function tijd(i) {
     if (isVolgordeGeheugen(i)) return TIJD_VOLGORDE_GEHEUGEN;
     return isGeheugen(i) ? TIJD_GEHEUGEN : TIJD;
   }
   function geheugenWeergave(i, overSec, totSec) {
-    var kijkDuur = isVolgordeGeheugen(i) ? KIJK_VOLGORDE_GEHEUGEN : KIJK;
+    var kijkDuur = isVolgordeGeheugen(i) ? KIJK_VOLGORDE_GEHEUGEN : (isEmojiGeheugen(i) ? KIJK_EMO_GEHEUGEN : KIJK);
     var tot = (typeof totSec === 'number' && totSec > 0) ? totSec : tijd(i);
     var w = Math.max(0, tot - Math.max(0, overSec));
     if (w < kijkDuur) return { sec: kijkDuur - w, max: kijkDuur, fase: 1 };
@@ -253,12 +255,6 @@
     var v = verwacht.map(function (x) { return x.map(function (w) { return w.toLowerCase().trim(); }).sort().join(','); }).sort();
     return g.length === 3 && g.every(function (val, n) { return val === v[n]; });
   }
-  function emojiGoed(antw, verwacht) {
-    if (!antw) return false;
-    var g = String(antw).split(',').map(function (e) { return e.trim(); }).filter(Boolean);
-    if (g.length !== verwacht.length) return false;
-    return verwacht.every(function (e) { return g.indexOf(e) > -1; });
-  }
   function emojiPunten(antw, verwacht) {
     if (!antw) return 0;
     var g = String(antw).split(',').map(function (e) { return e.trim(); }).filter(Boolean);
@@ -271,12 +267,12 @@
     if (!antw || !Array.isArray(verwachtLijst) || !verwachtLijst.length) return 0;
     var gegeven = String(antw).split(',').map(function (t) { return t.trim().toLowerCase(); }).filter(Boolean);
     if (gegeven.length !== verwachtLijst.length) return 0;
-    var fouten = 0;
+    var opJuistePlek = 0;
     for (var n = 0; n < verwachtLijst.length; n++) {
-      if (gegeven[n] !== String(verwachtLijst[n]).trim().toLowerCase()) fouten++;
+      if (gegeven[n] === String(verwachtLijst[n]).trim().toLowerCase()) opJuistePlek++;
     }
-    if (fouten === 0) return 2;
-    if (fouten <= 2) return 1;
+    if (opJuistePlek >= 8) return 2;
+    if (opJuistePlek >= 6) return 1;
     return 0;
   }
   function begint(a, s) { return a.indexOf(s) === 0; }
