@@ -559,6 +559,12 @@ button.teg:active { transform: scale(.95); }
       '<h1>Tijd is om</h1><p class="sub">Je hebt deze vraag niet beantwoord.<br>De volgende komt eraan.</p></div>');
   }
 
+  function maxPuntenTot(tot) {
+    var m = 0;
+    for (var i = 0; i <= tot; i++) m += (i === 50 || i === 51 || i === 54 || i === 55) ? 2 : 1;
+    return m;
+  }
+
   function mijnStand(tot) {
     var namen = spelers.slice(); Object.keys(alle).concat(naam).forEach(function (n) { if (n && namen.indexOf(n) === -1) namen.push(n); });
     var samen = {}; namen.forEach(function (n) { samen[n] = alle[n]; }); samen[naam] = mijnAntwoorden();
@@ -569,7 +575,7 @@ button.teg:active { transform: scale(.95); }
   function tussenstandScherm(r) {
     var ro = R[r];
     if (!ro) return wachten();
-    var gespeeld = ro.tot + 1;
+    var gespeeld = maxPuntenTot(ro.tot);
     var standData = mijnStand(ro.tot);
     var rijen = standData.lijst.map(function (s) {
       var isIk = s.naam === naam;
@@ -587,19 +593,23 @@ button.teg:active { transform: scale(.95); }
   }
 
   function resultaat(r) {
-    var ro = R[r], mijn = mijnAntwoorden(), goed = 0, rijen = '';
+    var ro = R[r], mijn = mijnAntwoorden(), goed = 0, maxRonde = 0, rijen = '';
     for (var i = ro.van; i <= ro.tot; i++) {
-      var v = V[i], a = mijn[i], ok = Q.isJuist(i, a);
-      if (ok) goed++;
+      var v = V[i], a = mijn[i], ok = Q.isJuist(i, a), pt = Q.punten(mijn, i, i);
+      var maxVraag = (i === 50 || i === 51 || i === 54 || i === 55) ? 2 : 1;
+      goed += pt;
+      maxRonde += maxVraag;
+      var statusTekst = ok ? (maxVraag > 1 ? ' · ' + pt + ' van ' + maxVraag + ' punten' : ' · goed') : ' · fout';
+      var toonJuist = !ok || pt < maxVraag;
       rijen += '<li class="' + (ok ? 'goed' : 'mis') + (a === undefined ? ' leeg' : '') + '"><span class="m">' + (ok ? Q.ICOON.vink : Q.ICOON.kruis) + '</span>' +
-        '<div><small>Vraag ' + v.nr + (ok ? ' · goed' : ' · fout') + '</small><p>' + esc(a === undefined ? 'Geen antwoord' : Q.antwoordTekst(v, a)) + '</p>' +
-        (ok ? '' : '<div class="juist">Juist: ' + esc(Q.juistTekst(v)) + '</div>') + '</div></li>';
+        '<div><small>Vraag ' + v.nr + statusTekst + '</small><p>' + esc(a === undefined ? 'Geen antwoord' : Q.antwoordTekst(v, a)) + '</p>' +
+        (toonJuist ? '<div class="juist">Juist: ' + esc(Q.juistTekst(v)) + '</div>' : '') + '</div></li>';
     }
-    var deel = goed / ro.aantal, zin = deel === 1 ? 'Alles goed!' : deel >= .75 ? 'Sterke ronde' : deel >= .375 ? 'Lekker bezig' : 'De volgende ronde wordt beter';
+    var deel = goed / maxRonde, zin = deel === 1 ? 'Alles goed!' : deel >= .75 ? 'Sterke ronde' : deel >= .375 ? 'Lekker bezig' : 'De volgende ronde wordt beter';
     var st = mijnStand(ro.tot);
     toon('<div><span class="chip">' + esc(rondeLabel(r)) + '</span>' +
-      '<div class="score"><b>' + goed + '/' + ro.aantal + '</b><span><strong>' + zin + '</strong>' + esc(naam) + ', dit zijn jouw antwoorden.</span></div>' +
-      '<div class="totaal"><div>Totaal<b>' + st.punten + ' van ' + (ro.tot + 1) + '</b></div><div>Jouw plek<b>' + st.plek + 'e van ' + st.van + '</b></div></div>' +
+      '<div class="score"><b>' + goed + '/' + maxRonde + '</b><span><strong>' + zin + '</strong>' + esc(naam) + ', dit zijn jouw antwoorden.</span></div>' +
+      '<div class="totaal"><div>Totaal<b>' + st.punten + ' van ' + maxPuntenTot(ro.tot) + '</b></div><div>Jouw plek<b>' + st.plek + 'e van ' + st.van + '</b></div></div>' +
       '<ol class="uitslag">' + rijen + '</ol>' +
       '<div class="onder">' + (r < Q.LAATSTE ? 'De tussenstand verschijnt zo.' : 'De einduitslag komt op het grote scherm.') + '</div></div>');
   }
@@ -607,7 +617,7 @@ button.teg:active { transform: scale(.95); }
   function afgelopen() {
     var st = naam ? mijnStand(V.length - 1) : null;
     toon('<div class="midden c"><div class="rond">' + Q.ICOON.vink + '</div><h1>Dat was de kerstquiz</h1>' +
-      (st ? '<div class="totaal" style="width:100%;margin:0"><div>Jouw score<b>' + st.punten + ' van ' + V.length + '</b></div><div>Jouw plek<b>' + st.plek + 'e van ' + st.van + '</b></div></div>' : '') +
+      (st ? '<div class="totaal" style="width:100%;margin:0"><div>Jouw score<b>' + st.punten + ' van ' + maxPuntenTot(V.length - 1) + '</b></div><div>Jouw plek<b>' + st.plek + 'e van ' + st.van + '</b></div></div>' : '') +
       '<p class="sub">Bedankt voor het meespelen' + (naam ? ', ' + esc(naam) : '') + '.<br>De uitslag staat op het grote scherm.</p>' +
       '<a class="link" href="https://quizrondje.nl">quizrondje.nl</a>' +
       (DEMO ? '<button class="knop knop--plat" id="opnieuw" type="button">Speel opnieuw</button>' : '') + '</div>');
