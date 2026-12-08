@@ -8,6 +8,8 @@
 
   var TIJD = 45, TIJD_GEHEUGEN = 80; // seconden per vraag
   var KIJK = 30, WACHT = 5;          // geheugenvragen: 30 s kijken, 5 s niets, daarna 45 s antwoorden
+  var TIJD_VOLGORDE_GEHEUGEN = 75;   // ronde 7 vraag 3 & 4: 20 s onthouden + 55 s invullen
+  var KIJK_VOLGORDE_GEHEUGEN = 20;
   var OVERZICHT = 40;                // seconden dat het antwoordoverzicht blijft staan
   var SNEL = /[?&]snel\b/.test(location.search); // alleen voor testen: alles loopt versneld
 
@@ -38,7 +40,7 @@
     {"r":3,"type":"getal","vraag":"Hoeveel kerstmanbaarden zie je op deze foto? Je mag er 15 vanaf zitten.","opties":[],"juist":"141","beeld":"elementen/ronde_3/ronde3_vraag7_visueel_voorbeeld.jpg"},
     {"r":3,"type":"getal","vraag":"Hoeveel volgroeide kerstbomen zie je op deze foto? Je mag er 15 vanaf zitten.","opties":[],"juist":"103","beeld":"elementen/ronde_3/ronde3_vraag8_visueel_voorbeeld.jpg"},
     {"r":4,"type":"keuze","vraag":"Wat gebeurt er in het vervolg van het vorige fragment uit de kerstfilm A Christmas Carol?","opties":["A) Scrooge begint samen met Mrs. Dilber te zingen.","B) Scrooge begint boos tegen Mrs. Dilber te schreeuwen.","C) Scrooge begint samen met Mrs. Dilber te dansen.","D) Scrooge loopt boos weg."],"juist":"C) Scrooge begint samen met Mrs. Dilber te dansen.","video":"elementen/ronde_4/ronde4_vraag1_video_a_christmas_carol.mov","videoAntw":"elementen/ronde_4/ronde4_antwoord1_video_a_christmas_carol.mov","context":"Zorg ervoor dat het geluid aan staat en bekijk het volgende fragment."},
-    {"r":4,"type":"keuze","vraag":"Wat gebeurt er in het vervolg van het vorige fragment uit de kerstfilm Home Alone?","opties":["A) Marv krijgt een zware zak over zijn hoofd.","B) Marv wordt geraakt door een vallende verfemmer.","C) Marv krijgt een lading veren in zijn gezicht.","D) Marv krijgt een emmer lijm over zich heen."],"juist":"C) Marv krijgt een lading veren in zijn gezicht.","video":"elementen/ronde_4/ronde4_vraag2_video_home_alone.mov","videoAntw":"elementen/ronde_4/ronde4_antwoord2_video_home_alone.mov","context":"Zorg ervoor dat het geluid aan staat en bekijk het volgende fragment."},
+    {"r":4,"type":"keuze","vraag":"Wat gebeurt er in het vervolg van het vorige fragment uit de kerstfilm Home Alone?","opties":["A) Harry krijgt een zware zak over zijn hoofd.","B) Harry wordt geraakt door een vallende verfemmer.","C) Harry krijgt een lading veren in zijn gezicht.","D) Harry krijgt een emmer lijm over zich heen."],"juist":"C) Harry krijgt een lading veren in zijn gezicht.","video":"elementen/ronde_4/ronde4_vraag2_video_home_alone.mov","videoAntw":"elementen/ronde_4/ronde4_antwoord2_video_home_alone.mov","context":"Zorg ervoor dat het geluid aan staat en bekijk het volgende fragment."},
     {"r":4,"type":"volgorde","vraag":"Zet deze kerstfilms in de juiste chronologische volgorde:","opties":["A) The Nightmare Before Christmas","B) Home Alone","C) Love Actually","D) Jingle All the Way"],"juist":"B (1990) → A (1993) → D (1996) → C (2003)","beeld":"elementen/ronde_4/ronde4_vraag3_visueel_voorbeeld.png","volg":"BADC"},
     {"r":4,"type":"volgorde","vraag":"Zet deze kerstfilms in de juiste chronologische volgorde:","opties":["A) Arthur Christmas","B) Last Christmas","C) 8-Bit Christmas","D) Family Switch"],"juist":"A (2011) → B (2019) → C (2021) → D (2023)","beeld":"elementen/ronde_4/ronde4_vraag4_visueel_voorbeeld.png","volg":"ABCD"},
     {"r":4,"type":"keuze","vraag":"Uit welke kerstfilm komt de scène die jullie zojuist gezien hebben?","opties":["A) A Christmas Story","B) Home Alone 2","C) The Santa Clause","D) Christmas with the Kranks"],"juist":"C) The Santa Clause","video":"elementen/ronde_4/ronde4_vraag5_video_the_santa_clause.mov","context":"Zorg ervoor dat het geluid aan staat en bekijk de volgende scène."},
@@ -54,7 +56,7 @@
     {"r":5,"type":"groepen","vraag":"Verdeel de 9 woorden in 3 groepjes van 3 die bij elkaar horen.","opties":["BLITZEN","STILLE NACHT","HERBERG","VIXEN","STAL","LAST CHRISTMAS","DASHER","JINGLE BELLS","STER"],"juist":"Rendieren van de Kerstman: Blitzen – Vixen – Dasher\nKlassieke Kerstverhaal: Stal – Herberg – Ster\nKerstliedjes: Jingle Bells – Stille Nacht – Last Christmas","groepen":[["BLITZEN","VIXEN","DASHER"],["STAL","HERBERG","STER"],["JINGLE BELLS","STILLE NACHT","LAST CHRISTMAS"]],"kort":"Blitzen, Vixen, Dasher · Stal, Herberg, Ster · Jingle Bells, Stille Nacht, Last Christmas"},
     {"r":5,"type":"groepen","vraag":"Verdeel de 9 woorden in 3 groepjes van 3 die bij elkaar horen.","opties":["HOME ALONE","GOUD","ELF","GRINCH","WIEROOK","SCROOGE","THE POLAR EXPRESS","JACK FROST","MIRRE"],"juist":"Iconische kerstfilms: Home Alone – Elf – The Polar Express\nMopperkonten van Kerst: Grinch – Scrooge – Jack Frost\nDe drie geschenken van de Wijzen uit het Oosten: Goud – Wierook – Mirre","groepen":[["HOME ALONE","ELF","THE POLAR EXPRESS"],["GRINCH","SCROOGE","JACK FROST"],["GOUD","WIEROOK","MIRRE"]],"kort":"Home Alone, Elf, The Polar Express · Grinch, Scrooge, Jack Frost · Goud, Wierook, Mirre"},
     {"r":6,"type":"keuze","vraag":"Welke locatie zie je hier versierd voor Kerst?","opties":["A) Wenen, Oostenrijk","B) Neurenberg, Duitsland","C) Praag, Tsjechië","D) Straatsburg, Frankrijk"],"juist":"B) Neurenberg, Duitsland (De Christkindlesmarkt)","beeld":"elementen/ronde_6/ronde6_vraag1_visueel_voorbeeld.jpg"},
-    {"r":6,"type":"keuze","vraag":"Welke locatie zie je hier versierd voor Kerst?","opties":["A) Grote Markt, Antwerpen","B) Trafalgar Square, Londen","C) New York City, Verenigde Staten","D) Federation Square, Melbourne"],"juist":"C) New York City, Verenigde Staten (De Rockefeller Center Christmas Tree)","beeld":"elementen/ronde_6/ronde6_vraag2_visueel_voorbeeld.jpg"},
+    {"r":6,"type":"keuze","vraag":"Welke locatie zie je hier versierd voor Kerst?","opties":["A) Grote Markt, Antwerpen","B) Trafalgar Square, Londen","C) Rockeffeler Center, New York City","D) Federation Square, Melbourne"],"juist":"C) Rockefeller Center, New York City (De Rockefeller Center Christmas Tree)","beeld":"elementen/ronde_6/ronde6_vraag2_visueel_voorbeeld.jpg"},
     {"r":6,"type":"keuze","vraag":"In welk land is het een traditie om op kerstavond samen bij KFC te eten? De vraag naar gefrituurde kip is daar zo groot dat mensen weken van tevoren reserveren.","opties":["A) Japan","B) China","C) Zuid-Korea","D) Singapore"],"juist":"A) Japan","beeld":"elementen/ronde_6/ronde6_vraag3_visueel_voorbeeld.jpg"},
     {"r":6,"type":"keuze","vraag":"In welk land geven mensen elkaar op kerstavond traditioneel boeken cadeau, om vervolgens samen de hele avond te lezen onder een deken met chocolademelk? De traditie heet Jolabokaflod ('Kerstboekenoverstroming').","opties":["A) Noorwegen","B) Nieuw-Zeeland","C) Groenland","D) Ijsland"],"juist":"D) IJsland","beeld":"elementen/ronde_6/ronde6_vraag4_visueel_voorbeeld.jpg"},
     {"r":6,"type":"keuze","vraag":"Uit welk land komt de typische kerstlekkernij panettone?","opties":["A) Zwitserland","B) Italië","C) Frankrijk","D) Spanje"],"juist":"B) Italië","beeld":"elementen/ronde_6/ronde6_vraag5_visueel_voorbeeld.jpg"},
@@ -65,12 +67,12 @@
     {"r":7,"type":"tekst","vraag":"Welk overeenkomstig woord kan voor deze 3 woorden worden geplaatst?","opties":["pop","vlok","bal"],"juist":"Sneeuw"},
     {"r":7,"type":"boodschappen","vraag":"Onthoud de volgorde van het volgende boodschappenlijstje.","opties":[],"juist":"1. Stokbrood, 2. Roomboter, 3. Champignons, 4. Champagne, 5. Gourmetvlees, 6. Aardappelen, 7. Glühwein, 8. Brie","lijst":["Stokbrood","Roomboter","Champignons","Champagne","Gourmetvlees","Aardappelen","Glühwein","Brie"],"schud":["Champagne","Gourmetvlees","Brie","Aardappelen","Stokbrood","Glühwein","Roomboter","Champignons"],"kort":"Stokbrood, Roomboter, Champignons, Champagne, Gourmetvlees, Aardappelen, Glühwein, Brie","vraag2":"Zet de boodschappen terug in de juiste volgorde"},
     {"r":7,"type":"boodschappen","vraag":"Onthoud de volgorde van het volgende boodschappenlijstje.","opties":[],"juist":"1. Kerststol, 2. Rollade, 3. Zalm, 4. Bladerdeeg, 5. Wijn, 6. Satésaus, 7. Krieltjes, 8. Komkommer","lijst":["Kerststol","Rollade","Zalm","Bladerdeeg","Wijn","Satésaus","Krieltjes","Komkommer"],"schud":["Bladerdeeg","Satésaus","Komkommer","Wijn","Rollade","Krieltjes","Kerststol","Zalm"],"kort":"Kerststol, Rollade, Zalm, Bladerdeeg, Wijn, Satésaus, Krieltjes, Komkommer","vraag2":"Zet de boodschappen terug in de juiste volgorde"},
-    {"r":7,"type":"anagram","vraag":"Zet de letters in de goede volgorde zodat het juiste woord ontstaat:","opties":[],"juist":"Mistletoe","letters":["T","E","M","L","I","E","S","T","O"]},
+    {"r":7,"type":"anagram","vraag":"Zet de letters in de goede volgorde zodat het juiste woord ontstaat:","opties":[],"juist":"Maretak","letters":["T","E","M","L","I","E","S","T","O"]},
     {"r":7,"type":"anagram","vraag":"Zet de letters in de goede volgorde zodat het juiste woord ontstaat:","opties":[],"juist":"Arrenslee","letters":["R","E","S","E","N","A","L","E","R"]},
     {"r":7,"type":"emoticons_geheugen","vraag":"Onthoud goed welke 12 kerstemoticons je hieronder ziet!","opties":[],"juist":"🌟 🍷 🛷 🎶","em12":["🎄","⛄","🦌","🎁","🔔","🧦","🕯️","🍪","⭐","🎅","❄️","🎀"],"em16":["🎄","🌟","⛄","🍷","🦌","🎁","🔔","🧦","🛷","🕯️","🍪","⭐","🎅","❄️","🎀","🎶"],"nieuw":["🌟","🍷","🛷","🎶"],"vraag2":"Welke 4 emoticons hierbij zijn gekomen?"},
     {"r":7,"type":"emoticons_geheugen","vraag":"Onthoud goed welke 12 kerstemoticons je hieronder ziet!","opties":[],"juist":"🥂 🧣 👼 🎺","em12":["🎅","🍪","🎀","🎄","⭐","🧦","⛄","🕯️","❄️","🔔","🦌","🎁"],"em16":["🎅","🍪","🎀","🥂","🎄","🧣","⭐","🧦","⛄","🕯️","❄️","👼","🔔","🎺","🦌","🎁"],"nieuw":["🥂","🧣","👼","🎺"],"vraag2":"Welke 4 emoticons hierbij zijn gekomen?"},
-    {"r":8,"type":"getal","vraag":"Elk jaar in december stromen de tuincentra en kraampjes vol met kerstbomen. Maar hoeveel kerstbomen worden er jaarlijks ongeveer verkocht in Nederland? Je mag er 250.000 vanaf zitten.","opties":[],"juist":"2.500.000","beeld":"elementen/ronde_8/ronde8_vraag1_visueel_voorbeeld.jpg"},
-    {"r":8,"type":"getal","vraag":"Nederlanders staan bekend als zuinig, maar met kerst maken we graag een uitzondering. Hoeveel geven wij gemiddeld uit aan kerstcadeaus? Je mag er €25 vanaf zitten!","opties":[],"juist":"€325","beeld":"elementen/ronde_8/ronde8_vraag2_visueel_voorbeeld.jpg"},
+    {"r":8,"type":"getal","vraag":"Elk jaar in december stromen de tuincentra en kraampjes vol met kerstbomen. Maar hoeveel kerstbomen worden er jaarlijks ongeveer verkocht in Nederland? Je mag er 150.000 vanaf zitten.","opties":[],"juist":"2.500.000","beeld":"elementen/ronde_8/ronde8_vraag1_visueel_voorbeeld.jpg"},
+    {"r":8,"type":"getal","vraag":"Nederlanders staan bekend om hun zuinigheid, maar met kerst maken we graag een uitzondering. Hoeveel geeft de gemiddelde Nederlander uit aan kerstcadeaus? Je mag er € 25 naast zitten!","opties":[],"juist":"€325","beeld":"elementen/ronde_8/ronde8_vraag2_visueel_voorbeeld.jpg"},
     {"r":8,"type":"volgorde","vraag":"Zet deze kerstmijlpalen in de juiste chronologische volgorde:","opties":["A) Rudolph het roodneuzige rendier wordt bedacht door een warenhuismedewerker in Chicago.","B) In een gedicht verschijnen voor het eerst rendieren met namen die een slee trekken.","C) Coca-Cola lanceert een reclamecampagne met de vrolijke Kerstman in een rood pak.","D) Louis Prang begint in Amerika als eerste met de massaproductie van kerstkaarten."],"juist":"B -> D -> C -> A","beeld":"elementen/ronde_8/ronde8_vraag3_visueel_voorbeeld.jpg","volg":"BDCA","kort":"B → D → C → A"},
     {"r":8,"type":"volgorde","vraag":"Zet deze kerstmijlpalen in de juiste chronologische volgorde:","opties":["A) Edward Johnson hangt voor het eerst elektrische lampjes in een kerstboom.","B) De eerste commerciële kerstkaart wordt gedrukt door Sir Henry Cole in Engeland.","C) De eerste kunstkerstbomen worden commercieel verkocht.","D) De adventskrans wordt uitgevonden door theoloog Johann Wichern in Hamburg."],"juist":"D (1839) → B (1843) → A (1882) → C (1930)","beeld":"elementen/ronde_8/ronde8_vraag4_visueel_voorbeeld.jpg","volg":"DBAC","kort":"D (1839) → B (1843) → A (1882) → C (1930)"},
     {"r":8,"type":"keuze","vraag":"Nederland staat bekend als handelsland. Maar klopt het dat Nederland op China na de grootste exporteur van kerstdecoratie ter wereld is?","opties":["Waar","Niet waar"],"juist":"Waar","beeld":"elementen/ronde_8/ronde8_vraag5_visueel_voorbeeld.jpg"},
@@ -171,6 +173,29 @@
     'sint-nikolaas'
   ];
 
+  var PEPERKOEK_VARIANTEN = [
+    'peperkoekman',
+    'peperkoekmannetje',
+    'peperkoek man',
+    'peperkoek mannetje',
+    'gingerbread',
+    'ginger bread',
+    'gingerbread men',
+    'gingerbread man',
+    'ginger bread men',
+    'ginger bread man',
+    'peper koek',
+    'peperkoek'
+  ];
+
+  function peperkoekGoed(gegeven) {
+    var schoon = String(gegeven || '').trim().toLowerCase().replace(/^[.]+|[.]+$/g, '').replace(/\s+/g, ' ').trim();
+    if (!schoon) return false;
+    return PEPERKOEK_VARIANTEN.some(function (o) {
+      return schoon === o || spelfout(schoon, o);
+    });
+  }
+
   function sinterklaasGoed(gegeven) {
     var schoon = String(gegeven || '').trim().toLowerCase().replace(/^[.]+|[.]+$/g, '').replace(/\s+/g, ' ').trim();
     if (!schoon) return false;
@@ -190,13 +215,18 @@
   }
 
   function isGeheugen(i) { return i === 50 || i === 51 || i === 54 || i === 55; }
-  function tijd(i) { return isGeheugen(i) ? TIJD_GEHEUGEN : TIJD; }
+  function isVolgordeGeheugen(i) { return i === 50 || i === 51; }
+  function tijd(i) {
+    if (isVolgordeGeheugen(i)) return TIJD_VOLGORDE_GEHEUGEN;
+    return isGeheugen(i) ? TIJD_GEHEUGEN : TIJD;
+  }
   function geheugenWeergave(i, overSec, totSec) {
-    var tot = (typeof totSec === 'number' && totSec > 0) ? totSec : TIJD_GEHEUGEN;
+    var kijkDuur = isVolgordeGeheugen(i) ? KIJK_VOLGORDE_GEHEUGEN : KIJK;
+    var tot = (typeof totSec === 'number' && totSec > 0) ? totSec : tijd(i);
     var w = Math.max(0, tot - Math.max(0, overSec));
-    if (w < KIJK) return { sec: KIJK - w, max: KIJK, fase: 1 };
-    if (w < KIJK + WACHT) return { sec: KIJK + WACHT - w, max: WACHT, fase: 2 };
-    return { sec: Math.max(0, overSec), max: TIJD, fase: 3 };
+    if (w < kijkDuur) return { sec: kijkDuur - w, max: kijkDuur, fase: 1 };
+    if (w < kijkDuur + WACHT) return { sec: kijkDuur + WACHT - w, max: WACHT, fase: 2 };
+    return { sec: Math.max(0, overSec), max: Math.max(tot - kijkDuur - WACHT, 1), fase: 3 };
   }
   function heeftFragment(v) { return !!(v && (v.video || v.audio)); }
   function startVorm(i) { return heeftFragment(actieveVragen[i]) ? { index: i, subfase: 'fragment' } : i; }
@@ -229,10 +259,39 @@
     if (g.length !== verwacht.length) return false;
     return verwacht.every(function (e) { return g.indexOf(e) > -1; });
   }
+  function emojiPunten(antw, verwacht) {
+    if (!antw) return 0;
+    var g = String(antw).split(',').map(function (e) { return e.trim(); }).filter(Boolean);
+    var goedAantal = verwacht.filter(function (e) { return g.indexOf(e) > -1; }).length;
+    if (goedAantal >= 4) return 2;
+    if (goedAantal >= 3) return 1;
+    return 0;
+  }
+  function volgordeGeheugenPunten(antw, verwachtLijst) {
+    if (!antw || !Array.isArray(verwachtLijst) || !verwachtLijst.length) return 0;
+    var gegeven = String(antw).split(',').map(function (t) { return t.trim().toLowerCase(); }).filter(Boolean);
+    if (gegeven.length !== verwachtLijst.length) return 0;
+    var fouten = 0;
+    for (var n = 0; n < verwachtLijst.length; n++) {
+      if (gegeven[n] !== String(verwachtLijst[n]).trim().toLowerCase()) fouten++;
+    }
+    if (fouten === 0) return 2;
+    if (fouten <= 2) return 1;
+    return 0;
+  }
   function begint(a, s) { return a.indexOf(s) === 0; }
   function bevat(a, s) { return a.indexOf(s) > -1; }
   function letters(a) { return a.replace(/[^a-z]/gi, '').toLowerCase(); }
   function tussen(a, patroon, min, max) { var n = parseFloat(a.replace(patroon, '').replace(',', '.')); return !isNaN(n) && n >= min && n <= max; }
+
+  function vraagPunten(index, antw) {
+    if (!antw) return 0;
+    if (index === 50) return volgordeGeheugenPunten(antw, actieveVragen[50] && actieveVragen[50].lijst);
+    if (index === 51) return volgordeGeheugenPunten(antw, actieveVragen[51] && actieveVragen[51].lijst);
+    if (index === 54) return emojiPunten(antw, ['🌟', '🍷', '🛷', '🎶']);
+    if (index === 55) return emojiPunten(antw, ['🥂', '🧣', '👼', '🎺']);
+    return isJuist(index, antw) ? 1 : 0;
+  }
 
   function isJuist(index, antw) {
     if (!antw) return false;
@@ -257,7 +316,7 @@
       case 15: return letters(a) === 'bcda';
 
       case 16: return spelfout(a, 'piek') || spelfout(a, 'kerstpiek') || bevat(a, 'piek');
-      case 17: return ['peperkoekman', 'peperkoekmannetje', 'peperkoek man', 'peperkoek mannetje'].some(function (o) { return spelfout(a, o); });
+      case 17: return peperkoekGoed(a);
       case 18: return spelfout(a, 'Emma Watson');
       case 19: return spelfout(a, 'John Legend');
       case 20: return begint(a, 'd') || bevat(a, 'rum');
@@ -274,7 +333,7 @@
       case 30: return begint(a, 'd') || bevat(a, 'grinch');
       case 31: return begint(a, 'b') || bevat(a, 'jingle jangle');
 
-      case 32: return spelfout(a, 'Stille Nacht');
+      case 32: return spelfout(a, 'Stille Nacht') || spelfout(a, 'silent night') || a === 'silent night';
       case 33: return spelfout(a, 'The Polar Express') || spelfout(a, 'Polar Express') || spelfout(a, 'De Polar Express');
       case 34: return begint(a, 'o') || bevat(a, 'kaars');
       case 35: return begint(a, 'a') || bevat(a, 'slinger');
@@ -284,7 +343,7 @@
       case 39: return groepenGoed(a, [['home alone', 'elf', 'the polar express'], ['grinch', 'scrooge', 'jack frost'], ['goud', 'wierook', 'mirre']]);
 
       case 40: return begint(a, 'b') || bevat(a, 'neurenberg');
-      case 41: return begint(a, 'c') || bevat(a, 'new york');
+      case 41: return begint(a, 'c') || bevat(a, 'rockefeller') || bevat(a, 'new york');
       case 42: return begint(a, 'a') || bevat(a, 'japan');
       case 43: return begint(a, 'd') || bevat(a, 'ijsland');
       case 44: return begint(a, 'b') || bevat(a, 'italië') || bevat(a, 'italie');
@@ -294,14 +353,14 @@
 
       case 48: return spelfout(a, 'kerst');
       case 49: return spelfout(a, 'sneeuw');
-      case 50: return a === 'stokbrood, roomboter, champignons, champagne, gourmetvlees, aardappelen, glühwein, brie';
-      case 51: return a === 'kerststol, rollade, zalm, bladerdeeg, wijn, satésaus, krieltjes, komkommer';
-      case 52: return a.replace(/\s+/g, '') === 'mistletoe';
+      case 50: return volgordeGeheugenPunten(antw, actieveVragen[50] && actieveVragen[50].lijst) >= 1;
+      case 51: return volgordeGeheugenPunten(antw, actieveVragen[51] && actieveVragen[51].lijst) >= 1;
+      case 52: return a.replace(/\s+/g, '') === 'maretak';
       case 53: return a.replace(/\s+/g, '') === 'arrenslee';
-      case 54: return emojiGoed(antw, ['🌟', '🍷', '🛷', '🎶']);
-      case 55: return emojiGoed(antw, ['🥂', '🧣', '👼', '🎺']);
+      case 54: return emojiPunten(antw, ['🌟', '🍷', '🛷', '🎶']) >= 1;
+      case 55: return emojiPunten(antw, ['🥂', '🧣', '👼', '🎺']) >= 1;
 
-      case 56: var n1 = parseFloat(a.replace(/[^0-9.]/g, '')); if (n1 < 100) n1 = n1 * 1000000; return !isNaN(n1) && n1 >= 2250000 && n1 <= 2750000;
+      case 56: var n1 = parseFloat(a.replace(/[^0-9.]/g, '')); if (n1 < 100) n1 = n1 * 1000000; return !isNaN(n1) && n1 >= 2350000 && n1 <= 2650000;
       case 57: return tussen(a, /[^0-9.,]/g, 300, 350);
       case 58: return letters(a) === 'bdca';
       case 59: return letters(a) === 'dbac';
@@ -349,7 +408,7 @@
     return false;
   }
 
-  function punten(antw, van, tot) { var p = 0; antw = antw || {}; for (var i = van; i <= tot; i++) if (isJuist(i, antw[i])) p++; return p; }
+  function punten(antw, van, tot) { var p = 0; antw = antw || {}; for (var i = van; i <= tot; i++) p += vraagPunten(i, antw[i]); return p; }
   function ranglijst(namen, alle, tot) {
     var sc = namen.map(function (n) { return { naam: n, p: punten(alle[n], 0, tot) }; })
       .sort(function (a, b) { return b.p - a.p || a.naam.localeCompare(b.naam); });
