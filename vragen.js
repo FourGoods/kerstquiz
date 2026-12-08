@@ -7,10 +7,9 @@
   'use strict';
 
   var TIJD = 45, TIJD_GEHEUGEN = 80; // seconden per vraag
-  var KIJK = 30, WACHT = 5;          // geheugenvragen: 30 s kijken, 5 s niets, daarna 45 s antwoorden
-  var TIJD_VOLGORDE_GEHEUGEN = 75;   // ronde 7 vraag 3 & 4: 25 s onthouden + 50 s invullen
+  var KIJK = 25, WACHT = 5;          // geheugenvragen: 25 s kijken, 5 s niets, daarna 50 s antwoorden
+  var TIJD_VOLGORDE_GEHEUGEN = 80;   // ronde 7 vraag 3 & 4: 25 s onthouden + 5 s niets + 50 s invullen
   var KIJK_VOLGORDE_GEHEUGEN = 25;
-  var KIJK_EMO_GEHEUGEN = 25;       // ronde 7 vraag 7 & 8: 25 s onthouden + 50 s selecteren
   var OVERZICHT = 40;                // seconden dat het antwoordoverzicht blijft staan
   var SNEL = /[?&]snel\b/.test(location.search); // alleen voor testen: alles loopt versneld
 
@@ -217,13 +216,12 @@
 
   function isGeheugen(i) { return i === 50 || i === 51 || i === 54 || i === 55; }
   function isVolgordeGeheugen(i) { return i === 50 || i === 51; }
-  function isEmojiGeheugen(i) { return i === 54 || i === 55; }
   function tijd(i) {
     if (isVolgordeGeheugen(i)) return TIJD_VOLGORDE_GEHEUGEN;
     return isGeheugen(i) ? TIJD_GEHEUGEN : TIJD;
   }
   function geheugenWeergave(i, overSec, totSec) {
-    var kijkDuur = isVolgordeGeheugen(i) ? KIJK_VOLGORDE_GEHEUGEN : (isEmojiGeheugen(i) ? KIJK_EMO_GEHEUGEN : KIJK);
+    var kijkDuur = isVolgordeGeheugen(i) ? KIJK_VOLGORDE_GEHEUGEN : KIJK;
     var tot = (typeof totSec === 'number' && totSec > 0) ? totSec : tijd(i);
     var w = Math.max(0, tot - Math.max(0, overSec));
     if (w < kijkDuur) return { sec: kijkDuur - w, max: kijkDuur, fase: 1 };
@@ -231,7 +229,11 @@
     return { sec: Math.max(0, overSec), max: Math.max(tot - kijkDuur - WACHT, 1), fase: 3 };
   }
   function heeftFragment(v) { return !!(v && (v.video || v.audio)); }
-  function startVorm(i) { return heeftFragment(actieveVragen[i]) ? { index: i, subfase: 'fragment' } : i; }
+  function startVorm(i) {
+    if (!heeftFragment(actieveVragen[i])) return i;
+    if (i === 24 || i === 25) return { index: i, subfase: 'vraag' };
+    return { index: i, subfase: 'fragment' };
+  }
   function lees(p) { return (p && typeof p === 'object') ? { i: p.index, sub: p.subfase || null } : { i: p, sub: null }; }
   function overzichtRonde(i) { if (i <= -101 && i >= -100 - (LAATSTE - 1)) return -i - 100; if (i >= actieveVragen.length) return LAATSTE; return 0; }
 
@@ -254,6 +256,12 @@
     }).filter(Boolean).sort();
     var v = verwacht.map(function (x) { return x.map(function (w) { return w.toLowerCase().trim(); }).sort().join(','); }).sort();
     return g.length === 3 && g.every(function (val, n) { return val === v[n]; });
+  }
+  function emojiGoed(antw, verwacht) {
+    if (!antw) return false;
+    var g = String(antw).split(',').map(function (e) { return e.trim(); }).filter(Boolean);
+    if (g.length !== verwacht.length) return false;
+    return verwacht.every(function (e) { return g.indexOf(e) > -1; });
   }
   function emojiPunten(antw, verwacht) {
     if (!antw) return 0;
@@ -351,7 +359,7 @@
       case 49: return spelfout(a, 'sneeuw');
       case 50: return volgordeGeheugenPunten(antw, actieveVragen[50] && actieveVragen[50].lijst) >= 1;
       case 51: return volgordeGeheugenPunten(antw, actieveVragen[51] && actieveVragen[51].lijst) >= 1;
-      case 52: return a.replace(/\s+/g, '') === 'maretak';
+      case 52: return a.replace(/\s+/g, '') === 'krameta';
       case 53: return a.replace(/\s+/g, '') === 'arrenslee';
       case 54: return emojiPunten(antw, ['🌟', '🍷', '🛷', '🎶']) >= 1;
       case 55: return emojiPunten(antw, ['🥂', '🧣', '👼', '🎺']) >= 1;
