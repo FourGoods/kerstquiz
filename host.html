@@ -340,6 +340,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   var maxSpelers = 25;
   var antwoorden = {};
   var over = 45, totaal = 45, tik = null, pauze = false, wacht = null, wachtActie = null;
+  var wachtOpAntwoordOnthulling = false;
   var beginRonde = 1;
   if (DEMO) { var mr = /[?&]ronde=(\d)/.exec(location.search); if (mr && R[+mr[1]]) beginRonde = +mr[1]; }
 
@@ -520,6 +521,16 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     if (p.sub === 'antwoord_foto' && v.antwBeeld) return onthulFoto(i);
     vraag(i);
   }
+  function heeftUitgesteldeOnthulling(i) {
+    return i === 16 || i === 17 || i === 24 || i === 25;
+  }
+  function onthulUitgesteld(i) {
+    var v = V[i];
+    if (!v) return verder();
+    if (v.antwBeeld) return onthulFoto(i);
+    if (v.videoAntw) return onthulFilm(i);
+    return verder();
+  }
   function volgende() {
     if (fase === 'intro') { stop(); return stuur(Q.startVorm(R[ronde].van)); }
     if (fase === 'fragment') return stuur({ index: idx, subfase: 'vraag' });
@@ -530,8 +541,17 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   }
   function naVraag() {
     var v = V[idx];
-    if (v.antwBeeld) return stuur({ index: idx, subfase: 'antwoord_foto' });
-    if (v.videoAntw) return stuur({ index: idx, subfase: 'antwoord_fragment' });
+    if (heeftUitgesteldeOnthulling(idx)) {
+      var allenBinnen = spelers.length > 0 && binnen() >= spelers.length;
+      if (allenBinnen || !wachtOpAntwoordOnthulling) {
+        wachtOpAntwoordOnthulling = false;
+        return onthulUitgesteld(idx);
+      }
+    }
+    if (!heeftUitgesteldeOnthulling(idx)) {
+      if (v.antwBeeld) return stuur({ index: idx, subfase: 'antwoord_foto' });
+      if (v.videoAntw) return stuur({ index: idx, subfase: 'antwoord_fragment' });
+    }
     verder();
   }
   function verder() {
@@ -571,6 +591,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 
   function vraag(i) {
     stop(); zetFase('vraag'); idx = i;
+    wachtOpAntwoordOnthulling = heeftUitgesteldeOnthulling(i);
     var v = V[i];
     zetPlek(v.r, 'Vraag ' + v.nr + ' van ' + R[v.r].aantal, i);
     toon(vraagHtml(v)); pas();
@@ -581,7 +602,12 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
       if (pauze) return;
       over--; tekenTimer();
       zendTijdSync();
-      if (Q.isGeheugen(i)) { var w = totaal - over; if (w === Q.KIJK) geheugen(i, 2); else if (w === Q.KIJK + Q.WACHT) geheugen(i, 3); }
+      if (Q.isGeheugen(i)) {
+        var w = totaal - over;
+        var kijkDuur = (i === 50 || i === 51) ? 20 : Q.KIJK;
+        if (w === kijkDuur) geheugen(i, 2);
+        else if (w === kijkDuur + Q.WACHT) geheugen(i, 3);
+      }
       if (over <= 0) sluit('Tijd is om');
       else if (spelers.length && binnen() >= spelers.length) sluit('Iedereen is binnen');
     }, 1000);
