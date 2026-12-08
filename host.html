@@ -341,6 +341,9 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   var antwoorden = {};
   var over = 45, totaal = 45, tik = null, pauze = false, wacht = null, wachtActie = null;
   var wachtOpAntwoordOnthulling = false;
+  var wachtOpRonde3Antwoorden = false;
+  var wachtOpRonde4Antwoorden = false;
+  var ronde4FragmentLabel = '';
   var beginRonde = 1;
   if (DEMO) { var mr = /[?&]ronde=(\d)/.exec(location.search); if (mr && R[+mr[1]]) beginRonde = +mr[1]; }
 
@@ -509,7 +512,18 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     if (sl === sleutel && fase !== 'lobby') return;
     idx = i; sleutel = sl;
     var oz = Q.overzichtRonde(i);
-    if (oz) return eind ? einduitslag() : overzicht(oz);
+    if (oz) {
+      if (eind) return einduitslag();
+      if (oz === 3 && wachtOpRonde3Antwoorden) {
+        wachtOpRonde3Antwoorden = false;
+        return toonRonde3AntwoordBeeld(16);
+      }
+      if (oz === 4 && wachtOpRonde4Antwoorden) {
+        wachtOpRonde4Antwoorden = false;
+        return toonRonde4AntwoordFragment(24);
+      }
+      return overzicht(oz);
+    }
     var v = V[i]; if (!v) return;
     ronde = v.r;
     if (Q.heeftFragment(v)) {
@@ -524,6 +538,43 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   function heeftUitgesteldeOnthulling(i) {
     return i === 16 || i === 17 || i === 24 || i === 25;
   }
+  function toonRonde3AntwoordBeeld(i) {
+    stop(); zetFase('onthul'); idx = i;
+    var v = V[i];
+    zetPlek(v.r, 'Het antwoord', i);
+    toon('<div class="vraag onthul">' + beeldHtml(v.antwBeeld) +
+      '<div class="tekst"><div class="blok"><h2>Het juiste antwoord</h2><p class="groot">' + esc(Q.juistTekst(v)) + '</p>' +
+      '<p class="hoeveel"><b>' + hoeveelGoed(i) + ' van ' + spelers.length + '</b> hadden het goed</p>' +
+      '<div class="aftel" style="--duur:' + (SNEL ? 1 : 8) + 's"><i></i></div></div></div></div>');
+    straks(function () {
+      if (fase === 'onthul' && idx === i) {
+        if (i === 16) toonRonde3AntwoordBeeld(17);
+        else overzicht(3);
+      }
+    }, 8000, 1000);
+  }
+  function toonRonde4AntwoordFragment(i) {
+    stop(); zetFase('onthul'); idx = i;
+    var v = V[i];
+    var filmLabel = i === 24 ? 'Het hele fragment uit de kerstfilm A Christmas Carol.' : 'Het hele fragment uit de kerstilm Home Alone.';
+    ronde4FragmentLabel = filmLabel;
+    zetPlek(v.r, 'Het hele fragment', i);
+    toon('<div class="fragment"><div class="film"><video id="media" src="' + encodeURI(v.videoAntw) + '" preload="auto" playsinline controls></video>' +
+      '<button class="knop speelknop" id="speel" type="button" hidden>Start het hele fragment <span class="pijl">' + Q.ICOON.speel + '</span></button></div>' +
+      '<p class="context">' + Q.ICOON.vink + '<span>' + esc(filmLabel) + '</span></p></div>');
+    speelMedia(function () {
+      if (fase === 'onthul' && idx === i) {
+        if (i === 24) toonRonde4AntwoordFragment(25);
+        else overzicht(4);
+      }
+    });
+    if (SNEL) {
+      straks(function () {
+        if (i === 24) toonRonde4AntwoordFragment(25);
+        else overzicht(4);
+      }, 0, 1200);
+    }
+  }
   function onthulUitgesteld(i) {
     var v = V[i];
     if (!v) return verder();
@@ -535,12 +586,24 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     if (fase === 'intro') { stop(); return stuur(Q.startVorm(R[ronde].van)); }
     if (fase === 'fragment') return stuur({ index: idx, subfase: 'vraag' });
     if (fase === 'vraag' || fase === 'tijd') { stop(); return naVraag(); }
-    if (fase === 'onthul') return verder();
+    if (fase === 'onthul') {
+      if (idx === 16) return toonRonde3AntwoordBeeld(17);
+      if (idx === 17) return overzicht(3);
+      if (idx === 24) return toonRonde4AntwoordFragment(25);
+      if (idx === 25) return overzicht(4);
+      return verder();
+    }
     if (fase === 'overzicht') return naOverzicht();
     if (fase === 'stand' && ronde < Q.LAATSTE) return intro(ronde + 1);
   }
   function naVraag() {
     var v = V[idx];
+    if (idx === 17 || idx === 25) {
+      var ro = R[V[idx].r];
+      if (idx === 17) wachtOpRonde3Antwoorden = true;
+      if (idx === 25) wachtOpRonde4Antwoorden = true;
+      return stuur(ro.nr === Q.LAATSTE ? V.length : -(100 + ro.nr));
+    }
     if (heeftUitgesteldeOnthulling(idx)) {
       var allenBinnen = spelers.length > 0 && binnen() >= spelers.length;
       if (allenBinnen || !wachtOpAntwoordOnthulling) {
@@ -604,7 +667,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
       zendTijdSync();
       if (Q.isGeheugen(i)) {
         var w = totaal - over;
-        var kijkDuur = (i === 50 || i === 51) ? 20 : Q.KIJK;
+        var kijkDuur = (i === 50 || i === 51) ? 25 : Q.KIJK;
         if (w === kijkDuur) geheugen(i, 2);
         else if (w === kijkDuur + Q.WACHT) geheugen(i, 3);
       }
@@ -851,9 +914,10 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     var ro = R[r], rijen = '';
     zetPlek(r, 'De antwoorden');
     for (var i = ro.van; i <= ro.tot; i++) {
+      var puntLabel = (i === 50 || i === 51 || i === 54 || i === 55) ? '2 punten' : 'goed';
       rijen += '<div class="rij" style="animation-delay:' + ((i - ro.van) * 70) + 'ms"><span class="nr">' + V[i].nr + '</span>' +
         '<div class="mid"><div class="v">' + esc(V[i].vraag) + '</div><div class="j">' + esc(Q.juistTekst(V[i])) + '</div></div>' +
-        '<div class="n"><b>' + hoeveelGoed(i) + ' / ' + spelers.length + '</b>goed</div></div>';
+        '<div class="n"><b>' + hoeveelGoed(i) + ' / ' + spelers.length + '</b>' + puntLabel + '</div></div>';
     }
     toon('<div class="overzicht"><div class="titelrij"><h1>De antwoorden van ronde ' + r + '</h1>' + knopPijl(r < Q.LAATSTE ? 'Tussenstand' : 'Einduitslag', 'overzicht-door') + '</div>' +
       '<div class="lijst' + (ro.aantal > 8 ? ' veel' : '') + '" style="--rijen:' + Math.ceil(ro.aantal / 2) + '">' + rijen + '</div></div>');
