@@ -340,7 +340,8 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   var maxSpelers = 25;
   var antwoorden = {};
   var over = 45, totaal = 45, tik = null, pauze = false, wacht = null, wachtActie = null;
-  var wachtOpAntwoordOnthulling = false;
+  var uitgesteldeOnthullingen = [];
+  var actieveUitgesteldeRonde = null;
   var beginRonde = 1;
   if (DEMO) { var mr = /[?&]ronde=(\d)/.exec(location.search); if (mr && R[+mr[1]]) beginRonde = +mr[1]; }
 
@@ -417,6 +418,8 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 
   function lobby() {
     stop(); zetFase('lobby'); plek.innerHTML = '';
+    uitgesteldeOnthullingen = [];
+    actieveUitgesteldeRonde = null;
     var deelnemerUrl = new URL('deelnemer.html', location.href);
     if (verbinding.kamer) deelnemerUrl.searchParams.set('kamer', verbinding.kamer);
     if (DEMO) deelnemerUrl.searchParams.set('demo', '');
@@ -496,6 +499,8 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 
   function intro(r) {
     stop(); zetFase('intro'); ronde = r; plek.innerHTML = '';
+    uitgesteldeOnthullingen = [];
+    actieveUitgesteldeRonde = null;
     var ro = R[r], uitleg = ro.aantal + ' vragen · ' + Q.TIJD + ' seconden per vraag · antwoord op je telefoon';
     toon('<div class="intro"><div class="rondje">' + r + '</div><h1>' + (ro.naam ? esc(ro.naam) : 'Ronde ' + r) + '</h1><p>' + (ro.naam ? 'Ronde ' + r + ' · ' : '') + uitleg + '</p>' +
       '<div class="aftel"' + (SNEL ? ' style="--duur:.8s"' : '') + '><i></i></div></div>');
@@ -524,12 +529,24 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   function heeftUitgesteldeOnthulling(i) {
     return i === 16 || i === 17 || i === 24 || i === 25;
   }
-  function onthulUitgesteld(i) {
+  function toonUitgesteldeOnthulling(i) {
     var v = V[i];
-    if (!v) return verder();
-    if (v.antwBeeld) return onthulFoto(i);
-    if (v.videoAntw) return onthulFilm(i);
-    return verder();
+    if (!v) return false;
+    if (v.antwBeeld) { onthulFoto(i); return true; }
+    if (v.videoAntw) { onthulFilm(i); return true; }
+    return false;
+  }
+  function volgendeUitgesteldeOfEindeRonde(ro) {
+    while (uitgesteldeOnthullingen.length) {
+      var volgendeIdx = uitgesteldeOnthullingen.shift();
+      if (V[volgendeIdx] && V[volgendeIdx].r === ro.nr && toonUitgesteldeOnthulling(volgendeIdx)) {
+        actieveUitgesteldeRonde = ro.nr;
+        return true;
+      }
+    }
+    actieveUitgesteldeRonde = null;
+    stuur(ro.nr === Q.LAATSTE ? V.length : -(100 + ro.nr));
+    return true;
   }
   function volgende() {
     if (fase === 'intro') { stop(); return stuur(Q.startVorm(R[ronde].van)); }
@@ -542,21 +559,22 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   function naVraag() {
     var v = V[idx];
     if (heeftUitgesteldeOnthulling(idx)) {
-      var allenBinnen = spelers.length > 0 && binnen() >= spelers.length;
-      if (allenBinnen || !wachtOpAntwoordOnthulling) {
-        wachtOpAntwoordOnthulling = false;
-        return onthulUitgesteld(idx);
-      }
+      if (uitgesteldeOnthullingen.indexOf(idx) === -1) uitgesteldeOnthullingen.push(idx);
+      return verder();
     }
-    if (!heeftUitgesteldeOnthulling(idx)) {
-      if (v.antwBeeld) return stuur({ index: idx, subfase: 'antwoord_foto' });
-      if (v.videoAntw) return stuur({ index: idx, subfase: 'antwoord_fragment' });
-    }
+    if (v.antwBeeld) return stuur({ index: idx, subfase: 'antwoord_foto' });
+    if (v.videoAntw) return stuur({ index: idx, subfase: 'antwoord_fragment' });
     verder();
   }
   function verder() {
+    if (fase === 'onthul' && actieveUitgesteldeRonde !== null) {
+      var actieveRo = R[actieveUitgesteldeRonde];
+      if (actieveRo) return volgendeUitgesteldeOfEindeRonde(actieveRo);
+      actieveUitgesteldeRonde = null;
+    }
     var ro = R[V[idx].r];
     if (idx < ro.tot) return stuur(Q.startVorm(idx + 1));
+    if (uitgesteldeOnthullingen.length) return volgendeUitgesteldeOfEindeRonde(ro);
     stuur(ro.nr === Q.LAATSTE ? V.length : -(100 + ro.nr));
   }
 
@@ -591,7 +609,6 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 
   function vraag(i) {
     stop(); zetFase('vraag'); idx = i;
-    wachtOpAntwoordOnthulling = heeftUitgesteldeOnthulling(i);
     var v = V[i];
     zetPlek(v.r, 'Vraag ' + v.nr + ' van ' + R[v.r].aantal, i);
     toon(vraagHtml(v)); pas();
@@ -973,7 +990,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     tekenBinnen();
     if (spelers.length && binnen() >= spelers.length && over < totaal) sluit('Iedereen is binnen');
   });
-  socket.on('quiz-gereset', function () { idx = -1; sleutel = null; spelers = []; antwoorden = {}; lobby(); sleutel = '-1|'; if (DEMO) bots(); });
+  socket.on('quiz-gereset', function () { idx = -1; sleutel = null; spelers = []; antwoorden = {}; uitgesteldeOnthullingen = []; actieveUitgesteldeRonde = null; lobby(); sleutel = '-1|'; if (DEMO) bots(); });
 
   lobby(); sleutel = '-1|';
 
