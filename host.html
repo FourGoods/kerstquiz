@@ -261,13 +261,17 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 
 .bevestig-laag { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 3rem; background: rgba(5, 6, 15, .78); backdrop-filter: blur(.6rem); animation: in 220ms var(--ease) both; }
 .bevestig-laag[hidden] { display: none; }
-.bevestig-kaart { width: 100%; max-width: 56rem; padding: 3.2rem 3.6rem; border-radius: 2rem; background: var(--kaart); box-shadow: 0 0 0 .12rem var(--lijn) inset, 0 3rem 7rem -2rem rgba(0, 0, 0, .9); text-align: center; display: grid; gap: 1.6rem; }
+.bevestig-kaart { position: relative; width: 100%; max-width: 56rem; padding: 3.2rem 3.6rem; border-radius: 2rem; background: var(--kaart); box-shadow: 0 0 0 .12rem var(--lijn) inset, 0 3rem 7rem -2rem rgba(0, 0, 0, .9); text-align: center; display: grid; gap: 1.6rem; }
 .bevestig-kaart h2 { font-size: 3.2rem; font-weight: 800; line-height: 1.15; }
 .bevestig-kaart p { font-size: 1.9rem; line-height: 1.45; color: var(--zacht); }
 .bevestig-acties { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem; margin-top: .8rem; }
 .knop-secundair { display: inline-flex; align-items: center; justify-content: center; min-height: 3.3em; padding: 0 1.8em; border: 0; border-radius: 999px; background: var(--kaart-2); box-shadow: 0 0 0 .1rem var(--lijn) inset; color: var(--ink); font-size: 1.5rem; font-weight: 700; cursor: pointer; transition: background-color 180ms ease, transform 160ms var(--ease); }
 .knop-secundair:hover, .knop-secundair:focus-visible { background: rgba(255, 255, 255, .14); }
 .knop-secundair:active { transform: scale(.97); }
+.muziek-pijl { position: fixed; top: 10.6rem; right: 11.5rem; z-index: 25; display: inline-flex; flex-direction: column; align-items: center; gap: .4rem; color: var(--geel); filter: drop-shadow(0 .6rem 1.8rem rgba(0, 0, 0, .75)); animation: wijs 1.2s ease-in-out infinite; pointer-events: none; }
+.muziek-pijl[hidden] { display: none; }
+.muziek-pijl svg { width: 5.2rem; height: 5.2rem; stroke: currentColor; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes wijs { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(.4rem, -.6rem); } }
 
 .bed { position: absolute; right: 1.1rem; bottom: 1.1rem; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: .8rem; }
 .bed-knop { width: 2.9rem; height: 2.9rem; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: rgba(31, 33, 71, .9); color: var(--zacht); box-shadow: 0 0 0 .1rem var(--lijn) inset; opacity: .5; transition: opacity 200ms ease, background-color 200ms ease, color 200ms ease; }
@@ -309,6 +313,19 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
       <div class="bevestig-acties">
         <button type="button" class="knop-secundair" id="bevestig-annuleer">Nog even wachten</button>
         <button type="button" class="knop" id="bevestig-door">Ja, start de quiz <span class="pijl"><svg class="icoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bevestig-laag" id="muziek-uitleg-laag" role="dialog" aria-modal="true" aria-labelledby="muziek-uitleg-titel" hidden>
+    <div class="muziek-pijl" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+    </div>
+    <div class="bevestig-kaart">
+      <h2 id="muziek-uitleg-titel">Achtergrondmuziek in deze kerstquiz</h2>
+      <p>Deze kerstquiz bevat achtergrondmuziek. Rechtsboven zie je de pijl naar het icoon waarmee je de muziek aan, uit en harder of zachter kunt zetten. Zet het geluid aan als je dit wilt.</p>
+      <div class="bevestig-acties">
+        <button type="button" class="knop" id="muziek-uitleg-door">Verder naar ronde 1 <span class="pijl"><svg class="icoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
       </div>
     </div>
   </div>
@@ -505,6 +522,11 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     if ($('start')) $('start').focus();
   }
 
+  function sluitMuziekUitleg() {
+    var laag = $('muziek-uitleg-laag');
+    if (laag) laag.hidden = true;
+  }
+
   function lobby() {
     stop(); zetFase('lobby'); plek.innerHTML = '';
     uitgesteldeOnthullingen = [];
@@ -529,6 +551,8 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     var laag = $('bevestig-start');
     var annuleerKnop = $('bevestig-annuleer');
     var doorKnop = $('bevestig-door');
+    var muziekUitlegLaag = $('muziek-uitleg-laag');
+    var muziekUitlegDoorKnop = $('muziek-uitleg-door');
 
     $('start').onclick = function () {
       if (fase !== 'lobby') return;
@@ -546,6 +570,18 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     if (doorKnop) {
       doorKnop.onclick = function () {
         if (laag) laag.hidden = true;
+        if (fase !== 'lobby') return;
+        if (muziekUitlegLaag) {
+          muziekUitlegLaag.hidden = false;
+          if (muziekUitlegDoorKnop) muziekUitlegDoorKnop.focus();
+        } else {
+          intro(beginRonde);
+        }
+      };
+    }
+    if (muziekUitlegDoorKnop) {
+      muziekUitlegDoorKnop.onclick = function () {
+        sluitMuziekUitleg();
         if (fase === 'lobby') intro(beginRonde);
       };
     }
@@ -588,6 +624,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   }
 
   function intro(r) {
+    sluitMuziekUitleg();
     stop(); zetFase('intro'); ronde = r; plek.innerHTML = '';
     uitgesteldeOnthullingen = [];
     actieveUitgesteldeRonde = null;
@@ -981,9 +1018,14 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   function onthulFoto(i) {
     stop(); zetFase('onthul'); idx = i;
     var v = V[i];
+    var kopTekst = i === 16
+      ? 'Het juiste antwoord van ronde 3 vraag 1.'
+      : i === 17
+        ? 'Het juiste antwoord van ronde 3 vraag 2.'
+        : 'Het juiste antwoord';
     zetPlek(v.r, 'Het antwoord', i);
     toon('<div class="vraag onthul">' + beeldHtml(v.antwBeeld) +
-      '<div class="tekst"><div class="blok"><h2>Het juiste antwoord</h2><p class="groot">' + esc(Q.juistTekst(v)) + '</p>' +
+      '<div class="tekst"><div class="blok"><h2>' + esc(kopTekst) + '</h2><p class="groot">' + esc(Q.juistTekst(v)) + '</p>' +
       '<p class="hoeveel"><b>' + hoeveelGoed(i) + ' van ' + spelers.length + '</b> hadden het goed</p>' +
       '<div class="aftel" style="--duur:' + (SNEL ? 1 : 8) + 's"><i></i></div></div></div></div>');
     straks(function () { if (fase === 'onthul' && idx === i) verder(); }, 8000, 1000);
@@ -1170,6 +1212,12 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     if (e.key === 'Escape') {
       var laag = $('bevestig-start');
       if (laag && !laag.hidden) { sluitStartBevestiging(); return; }
+      var muziekUitlegLaag = $('muziek-uitleg-laag');
+      if (muziekUitlegLaag && !muziekUitlegLaag.hidden) {
+        sluitMuziekUitleg();
+        if (fase === 'lobby') intro(beginRonde);
+        return;
+      }
       zetMenu(false);
       return;
     }
