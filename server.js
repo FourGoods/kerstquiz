@@ -40,6 +40,7 @@ function maakKamer({ code, rondes = 8, maxSpelers = 25, gekochtOp = Date.now() }
     actieveDeelnemers: [],
     huidigeVraagIndex: -1,
     toonEindstand: false,
+    podiumOnthuld: false,
     tussenstandRonde: null,
     quizAntwoorden: {},
     ingediendeAntwoordenPerVraag: {},
@@ -67,7 +68,8 @@ function laadKamers() {
           ...basis,
           ...k,
           code: basis.code,
-          rondes: normaliseerRondes(k.rondes !== undefined ? k.rondes : basis.rondes)
+          rondes: normaliseerRondes(k.rondes !== undefined ? k.rondes : basis.rondes),
+          podiumOnthuld: Boolean(k.podiumOnthuld)
         });
       }
     });
@@ -148,6 +150,7 @@ function huidigeStatusPayload(kamer) {
     speelbaarTot: kamer.speelbaarTot,
     huidigeVraagIndex: kamer.huidigeVraagIndex,
     toonEindstand: kamer.toonEindstand,
+    podiumOnthuld: kamer.podiumOnthuld,
     tussenstandRonde: kamer.tussenstandRonde,
     actieveDeelnemers: kamer.actieveDeelnemers,
     alleAntwoorden: kamer.quizAntwoorden,
@@ -271,7 +274,8 @@ io.on('connection', (socket) => {
     start48UursKlokIndienNodig(kamer);
 
     kamer.huidigeVraagIndex = nieuweIndex;
-    kamer.toonEindstand = false;
+    kamer.toonEindstand = typeof nieuweIndex === 'number' && nieuweIndex >= 56;
+    kamer.podiumOnthuld = false;
     kamer.tussenstandRonde = null;
     kamer.vraagPauze = false;
     kamer.vraagOver = null;
@@ -298,6 +302,7 @@ io.on('connection', (socket) => {
       return;
     }
     kamer.toonEindstand = false;
+    kamer.podiumOnthuld = false;
     kamer.tussenstandRonde = rondeNr;
     kamer.vraagPauze = false;
     planOpslag();
@@ -314,13 +319,32 @@ io.on('connection', (socket) => {
   });
 
   socket.on('toon-eindstand', () => {
+    const toegang = beoordeelKamer(kamer);
+    if (!toegang.ok) {
+      socket.emit('kamer-fout', { reden: toegang.reden, melding: toegang.melding });
+      return;
+    }
     kamer.toonEindstand = true;
+    kamer.podiumOnthuld = false;
     kamer.tussenstandRonde = null;
-    kamer.huidigeVraagIndex = 999;
+    kamer.huidigeVraagIndex = 56;
     kamer.vraagPauze = false;
     kamer.vraagOver = null;
     kamer.vraagTotaal = null;
     planOpslag();
+    io.to(kamer.code).emit('zet-vraag', 56);
+    io.to(kamer.code).emit('update-status', huidigeStatusPayload(kamer));
+  });
+
+  socket.on('podium-onthuld', () => {
+    const toegang = beoordeelKamer(kamer);
+    if (!toegang.ok) {
+      socket.emit('kamer-fout', { reden: toegang.reden, melding: toegang.melding });
+      return;
+    }
+    kamer.podiumOnthuld = true;
+    planOpslag();
+    io.to(kamer.code).emit('podium-onthuld');
     io.to(kamer.code).emit('update-status', huidigeStatusPayload(kamer));
   });
 
@@ -358,6 +382,7 @@ io.on('connection', (socket) => {
     // gekochtOp, geldigTot, gestartOp en speelbaarTot blijven bewust staan
     kamer.huidigeVraagIndex = -1;
     kamer.toonEindstand = false;
+    kamer.podiumOnthuld = false;
     kamer.tussenstandRonde = null;
     kamer.actieveDeelnemers = [];
     kamer.quizAntwoorden = {};
