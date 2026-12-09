@@ -294,7 +294,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   <header class="kop">
     <img class="logo" src="elementen/algemeen/logo.svg" alt="Quizrondje">
     <div class="plek" id="plek"></div>
-    <div class="rechts"><span class="binnen" id="binnen" aria-live="polite"></span><span class="pauze-badge" id="pauze-badge" hidden>Gepauzeerd</span><span class="chip merk">Kerstquiz</span><div class="timer" id="timer" role="timer" aria-label="Tijd over">
+    <div class="rechts"><span class="binnen" id="binnen" aria-live="polite"></span><span class="pauze-badge" id="pauze-badge" hidden>Gepauzeerd</span><span class="chip merk">Kerstquiz</span><button type="button" class="muziek-knop" id="muziek-knop" aria-label="Achtergrondmuziek aan of uit" aria-pressed="true"></button><div class="timer" id="timer" role="timer" aria-label="Tijd over">
       <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="baan" cx="50" cy="50" r="46"/><circle class="loop" id="loop" cx="50" cy="50" r="46"/></svg>
       <span id="tijd">45</span>
     </div></div>
@@ -324,6 +324,8 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   </div>
 </div>
 
+<audio id="achtergrondmuziek" src="elementen/host/kerstquiz_achtergrondmuziek.mp3" loop preload="auto"></audio>
+
 <script src="vragen.js"></script>
 <script>
 (function () {
@@ -332,6 +334,43 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   var verbinding = Q.verbind('host'), socket = verbinding.socket, DEMO = verbinding.demo;
   var $ = function (id) { return document.getElementById(id); };
   var podium = $('podium'), scherm = $('scherm'), plek = $('plek'), binnenEl = $('binnen');
+  var bgMuziek = $('achtergrondmuziek'), muziekKnop = $('muziek-knop');
+  var muziekAan = true, gebruikerZetteMuziekUit = false;
+
+  var icoonUit = '<svg class="icoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+  function tekenMuziekKnop() {
+    if (!muziekKnop) return;
+    muziekKnop.innerHTML = muziekAan ? Q.ICOON.geluid : icoonUit;
+    muziekKnop.classList.toggle('uit', !muziekAan);
+    muziekKnop.setAttribute('aria-pressed', muziekAan ? 'true' : 'false');
+    muziekKnop.setAttribute('aria-label', muziekAan ? 'Achtergrondmuziek dempen' : 'Achtergrondmuziek aanzetten');
+  }
+  function startAchtergrondmuziek() {
+    if (!bgMuziek || !muziekAan || gebruikerZetteMuziekUit) return;
+    var p = bgMuziek.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+  function pauzeerAchtergrondmuziek() {
+    if (bgMuziek && !bgMuziek.paused) bgMuziek.pause();
+  }
+  if (bgMuziek) {
+    bgMuziek.volume = 0.25;
+  }
+  if (muziekKnop) {
+    tekenMuziekKnop();
+    muziekKnop.onclick = function () {
+      muziekAan = !muziekAan;
+      gebruikerZetteMuziekUit = !muziekAan;
+      tekenMuziekKnop();
+      if (muziekAan) startAchtergrondmuziek();
+      else pauzeerAchtergrondmuziek();
+    };
+  }
+  document.addEventListener('pointerdown', function ontgrendelMuziek() {
+    if (muziekAan && !gebruikerZetteMuziekUit && bgMuziek && bgMuziek.paused) {
+      startAchtergrondmuziek();
+    }
+  });
 
   var fase = 'lobby';
   var idx = -1, sleutel = null;
@@ -383,6 +422,8 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     $('b-volgende').hidden = f === 'lobby' || f === 'eind';
     if (f !== 'vraag' && f !== 'tijd') binnenEl.innerHTML = '';
     pauze = false; tekenPauze();
+    if (f === 'lobby') pauzeerAchtergrondmuziek();
+    else startAchtergrondmuziek();
   }
   function toon(html) { scherm.innerHTML = '<div class="in">' + html + '</div>'; }
   function stop() { clearInterval(tik); tik = null; clearTimeout(wacht); wacht = null; wachtActie = null; }
@@ -443,6 +484,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 
     $('start').onclick = function () {
       if (fase !== 'lobby') return;
+      startAchtergrondmuziek();
       if (!laag) {
         intro(beginRonde);
         return;
@@ -847,13 +889,21 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
       if (p && p.catch) p.catch(function () { if (!plaat && !handmatig) knop.hidden = false; });
     }
     m.addEventListener('play', function () {
+      pauzeerAchtergrondmuziek();
       if (plaat) plaat.classList.add('speelt'); else knop.hidden = true;
       if (laag) laag.hidden = true;
       if (introVlak) introVlak.hidden = true;
       if (actiefVlak) actiefVlak.hidden = false;
     });
-    m.addEventListener('pause', function () { if (plaat) plaat.classList.remove('speelt'); });
-    m.addEventListener('ended', function () { if (plaat) plaat.classList.remove('speelt'); straks(klaar, 1200); });
+    m.addEventListener('pause', function () {
+      if (plaat) plaat.classList.remove('speelt');
+      if (fase !== 'lobby' && !pauze) startAchtergrondmuziek();
+    });
+    m.addEventListener('ended', function () {
+      if (plaat) plaat.classList.remove('speelt');
+      if (fase !== 'lobby' && !pauze) startAchtergrondmuziek();
+      straks(klaar, 1200);
+    });
     if (plaat) m.addEventListener('timeupdate', function () { if (m.duration) $('voortgang').style.strokeDashoffset = 289 * (1 - m.currentTime / m.duration); });
     knop.onclick = function () {
       if (pauze) { pauze = false; tekenPauze(); zendTijdSync(); }
@@ -1047,15 +1097,19 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
     tekenBinnen();
     pasMediaPauze();
     if (pauze) {
+      pauzeerAchtergrondmuziek();
       clearTimeout(wacht);
       wacht = null;
-    } else if (wachtActie && !wacht) {
-      wacht = setTimeout(function () {
-        wacht = null;
-        var fn = wachtActie;
-        wachtActie = null;
-        if (fn) fn();
-      }, 600);
+    } else {
+      startAchtergrondmuziek();
+      if (wachtActie && !wacht) {
+        wacht = setTimeout(function () {
+          wacht = null;
+          var fn = wachtActie;
+          wachtActie = null;
+          if (fn) fn();
+        }, 600);
+      }
     }
     zendTijdSync();
   }
