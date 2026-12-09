@@ -150,32 +150,6 @@ button.teg:active { transform: scale(.95); }
 .onder { padding: 18px 0 6px; text-align: center; font-size: 15px; color: var(--zacht); }
 .onder .knop { margin-top: 14px; }
 
-/* ===== Einduitslag op de telefoon: je eigen plek, pas nadat nummer 1 op het grote scherm bekend is ===== */
-.ep { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding-bottom: 4vh; }
-.ep .chip { align-self: center; }
-.ep-ring { width: 172px; height: 172px; border-radius: 50%; display: grid; place-content: center; justify-items: center; gap: 2px; background: var(--kaart); box-shadow: 0 0 0 7px var(--geel) inset, 0 0 60px rgba(239, 196, 84, .25); animation: ep-plop 700ms cubic-bezier(.2, 1.5, .4, 1) both; }
-.ep-ring small { font-size: 14px; font-weight: 700; color: var(--zacht); }
-.ep-ring b { font: 800 72px/1 var(--font-kop); color: var(--geel); font-variant-numeric: tabular-nums; }
-.ep-ring b sup { position: relative; top: 8px; margin-left: 2px; font-size: 28px; vertical-align: top; }
-.ep-ring span { font-size: 15px; font-weight: 700; color: var(--zacht); }
-.ep-p1 .ep-ring { background: linear-gradient(160deg, var(--geel-licht), var(--geel) 55%, var(--geel-diep)); box-shadow: 0 0 80px rgba(239, 196, 84, .55); }
-.ep-p1 .ep-ring b, .ep-p1 .ep-ring small, .ep-p1 .ep-ring span { color: var(--op-geel); }
-.ep-p2 .ep-ring { box-shadow: 0 0 0 7px #c3c9da inset, 0 0 60px rgba(195, 201, 218, .3); }
-.ep-p2 .ep-ring b { color: #e4e8f3; }
-.ep-p3 .ep-ring { box-shadow: 0 0 0 7px #c9824f inset, 0 0 60px rgba(201, 130, 79, .3); }
-.ep-p3 .ep-ring b { color: #f0b98c; }
-@keyframes ep-plop { from { opacity: 0; transform: scale(.3) rotate(-12deg); } }
-.ep h1, .ep .sub, .ep .totaal, .ep .link, .ep .knop { animation: ep-op 600ms var(--ease) 350ms both; }
-.ep .totaal { animation-delay: 550ms; }
-@keyframes ep-op { from { opacity: 0; transform: translateY(12px); } }
-.ep .totaal { width: 100%; margin: 4px 0 0; text-align: left; }
-.ep .totaal div { min-width: 0; }
-.ep .totaal b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ep-conf { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
-.ep-conf i { position: absolute; top: -24px; width: 9px; height: 14px; border-radius: 2px; animation: ep-val linear both; }
-@keyframes ep-val { to { transform: translate3d(var(--dx), 110vh, 0) rotate(var(--r)); } }
-@media (prefers-reduced-motion: reduce) { .ep-conf { display: none; } }
-
 /* Tussenstand op deelnemersscherm */
 .stand-scherm { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .stand-lijst { list-style: none; flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 2px 2px 6px; margin: 12px 0 6px; display: flex; flex-direction: column; gap: 8px; }
@@ -205,45 +179,6 @@ button.teg:active { transform: scale(.95); }
 
 <script src="vragen.js"></script>
 <script>
-window.QREind = (function () {
-  'use strict';
-  var KLEUR = ['#efc454', '#ffdf7e', '#d63344', '#2a9d63', '#ffffff'];
-  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function confetti(n) {
-    var s = '';
-    for (var i = 0; i < n; i++) {
-      s += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + KLEUR[i % KLEUR.length] + ';--dx:' + (Math.random() * 80 - 40).toFixed(0) + 'px;--r:' + (Math.random() < .5 ? '-' : '') + (300 + Math.random() * 600).toFixed(0) +
-        'deg;animation-duration:' + (2.4 + Math.random() * 2.2).toFixed(2) + 's;animation-delay:' + (Math.random() * 1.6).toFixed(2) + 's"></i>';
-    }
-    return '<div class="ep-conf" aria-hidden="true">' + s + '</div>';
-  }
-  function stand(lijst, naam) {
-    var n = 0, vorige = null, ik = 0, aantal = {}, eerste = [];
-    (lijst || []).forEach(function (s, i) {
-      if (!i || s.plaats !== vorige) { n++; vorige = s.plaats; }
-      aantal[n] = (aantal[n] || 0) + 1;
-      if (n === 1) eerste.push(s.naam);
-      if (s.naam === naam) ik = n;
-    });
-    return { plek: ik, gedeeld: aantal[ik] > 1, winnaars: eerste };
-  }
-  function html(o) {
-    var st = stand(o.lijst, o.naam), p = st.plek || o.plek, gedeeld = st.gedeeld;
-    var kop = p === 1 ? (gedeeld ? 'Je deelt de <em>eerste plaats</em>!' : 'Je hebt <em>gewonnen</em>!')
-      : p <= 3 ? 'Je staat op het <em>podium</em>!' : 'Jij bent <em>' + p + 'e</em> geworden';
-    var zin = p === 1 ? 'Gefeliciteerd, ' + esc(o.naam) + '. ' + (gedeeld ? 'Samen winnen jullie de kerstquiz.' : 'Jij bent de winnaar van de kerstquiz.')
-      : p <= 3 ? 'Knap gedaan, ' + esc(o.naam) + '.' : 'Goed gespeeld, ' + esc(o.naam) + '. Bedankt voor het meedoen.';
-    var tweede = p === 1 && !gedeeld ? 'Deelnemers<b>' + o.van + '</b>' : (st.winnaars.length > 1 ? 'Winnaars' : 'Winnaar') + '<b>' + esc(st.winnaars.join(' en ') || o.naam) + '</b>';
-    return '<div class="ep ep-p' + (p <= 3 ? p : 'n') + '">' + (p <= 3 ? confetti(p === 1 ? 36 : 16) : '') +
-      '<span class="chip">Einduitslag</span>' +
-      '<div class="ep-ring"><small>Jouw plek</small><b>' + p + '<sup>e</sup></b><span>van ' + o.van + '</span></div>' +
-      '<h1>' + kop + '</h1><p class="sub">' + zin + '</p>' +
-      '<div class="totaal"><div>Jouw score<b>' + o.punten + ' van ' + o.totaal + '</b></div><div>' + tweede + '</div></div>' +
-      '<a class="link" href="https://quizrondje.nl">quizrondje.nl</a>' +
-      (o.demo ? '<button class="knop knop--plat" id="opnieuw" type="button">Speel opnieuw</button>' : '') + '</div>';
-  }
-  return { html: html, stand: stand };
-})();
 (function () {
   'use strict';
   var Q = window.QR, V = Q.V, R = Q.RONDES, esc = Q.esc;
@@ -254,7 +189,7 @@ window.QREind = (function () {
 
   var naam = '';
   try { if (/[?&]nieuw/.test(location.search)) localStorage.removeItem(SLEUTEL); naam = localStorage.getItem(SLEUTEL) || ''; } catch (e) {}
-  var idx = -1, sub = null, eind = false, podiumOnthuld = false, tussenstandRonde = null, alle = {}, spelers = [], eigen = {}, over = Q.TIJD, totaal = Q.TIJD, pauze = false, getoond = null, om = {}, kamerVolMelding = '';
+  var idx = -1, sub = null, eind = false, tussenstandRonde = null, alle = {}, spelers = [], eigen = {}, over = Q.TIJD, totaal = Q.TIJD, pauze = false, getoond = null, om = {}, kamerVolMelding = '';
   var actieveGeheugenFase = null;
 
   function syncRondes(aantal) {
@@ -337,7 +272,7 @@ window.QREind = (function () {
 
   function teken() {
     tekenPauzeBanner();
-    var sleutel = [naam, idx, sub, eind, podiumOnthuld, tussenstandRonde, mijnAntwoord(idx) !== undefined, !!om[idx], kamerVolMelding].join('|');
+    var sleutel = [naam, idx, sub, eind, tussenstandRonde, mijnAntwoord(idx) !== undefined, !!om[idx], kamerVolMelding].join('|');
     if (sleutel === getoond && !Q.overzichtRonde(idx) && !tussenstandRonde) return;
     getoond = sleutel;
     stop();
@@ -680,20 +615,12 @@ window.QREind = (function () {
   }
 
   function afgelopen() {
-    if (!podiumOnthuld) {
-      toon('<div class="midden c"><div class="rond">' + Q.ICOON.oog + '</div><h1>Wie heeft er gewonnen?</h1><p class="sub">Na de onthulling zie je hier jouw eindpositie.</p><span class="puls" aria-hidden="true"><i></i><i></i><i></i></span></div>');
-      return;
-    }
-    var st = naam ? mijnStand(V.length - 1) : { plek: 1, van: 0, punten: 0, lijst: [] };
-    toon(window.QREind.html({
-      naam: naam || 'Deelnemer',
-      plek: st.plek,
-      van: st.van,
-      punten: st.punten,
-      totaal: maxPuntenTot(V.length - 1),
-      lijst: st.lijst,
-      demo: DEMO
-    }));
+    var st = naam ? mijnStand(V.length - 1) : null;
+    toon('<div class="midden c"><div class="rond">' + Q.ICOON.vink + '</div><h1>Dat was de kerstquiz</h1>' +
+      (st ? '<div class="totaal" style="width:100%;margin:0"><div>Jouw score<b>' + st.punten + ' van ' + maxPuntenTot(V.length - 1) + '</b></div><div>Jouw plek<b>' + st.plek + 'e van ' + st.van + '</b></div></div>' : '') +
+      '<p class="sub">Bedankt voor het meespelen' + (naam ? ', ' + esc(naam) : '') + '.<br>De uitslag staat op het grote scherm.</p>' +
+      '<a class="link" href="https://quizrondje.nl">quizrondje.nl</a>' +
+      (DEMO ? '<button class="knop knop--plat" id="opnieuw" type="button">Speel opnieuw</button>' : '') + '</div>');
     if ($('opnieuw')) $('opnieuw').onclick = function () { socket.emit('reset-quiz'); };
   }
 
@@ -733,8 +660,6 @@ window.QREind = (function () {
     var vorigeIdx = idx;
     zet(d.huidigeVraagIndex);
     eind = !!d.toonEindstand;
-    if (!eind) podiumOnthuld = false;
-    else if (typeof d.podiumOnthuld === 'boolean') podiumOnthuld = d.podiumOnthuld;
     tussenstandRonde = (typeof d.tussenstandRonde === 'number' && !eind) ? d.tussenstandRonde : null;
     if (d.alleAntwoorden) alle = d.alleAntwoorden;
     if (d.actieveDeelnemers) spelers = d.actieveDeelnemers;
@@ -756,16 +681,9 @@ window.QREind = (function () {
     pasTijd();
   });
 
-  socket.on('podium-onthuld', function () {
-    podiumOnthuld = true;
-    getoond = null;
-    teken();
-  });
-
   socket.on('toon-tussenstand', function (r) {
     tussenstandRonde = r;
     eind = false;
-    podiumOnthuld = false;
     pauze = false;
     getoond = null;
     teken();
@@ -774,7 +692,6 @@ window.QREind = (function () {
   socket.on('zet-vraag', function (raw) {
     zet(raw);
     eind = false;
-    podiumOnthuld = false;
     tussenstandRonde = null;
     pauze = false;
     getoond = null;
@@ -803,13 +720,13 @@ window.QREind = (function () {
       if (tussenstandRonde) { getoond = null; teken(); }
     }
   });
-  socket.on('quiz-gereset', function () { idx = -1; sub = null; eind = false; podiumOnthuld = false; tussenstandRonde = null; alle = {}; spelers = []; eigen = {}; om = {}; pauze = false; over = Q.TIJD; totaal = Q.TIJD; actieveGeheugenFase = null; bewaar(''); getoond = null; teken(); });
+  socket.on('quiz-gereset', function () { idx = -1; sub = null; eind = false; tussenstandRonde = null; alle = {}; spelers = []; eigen = {}; om = {}; pauze = false; over = Q.TIJD; totaal = Q.TIJD; actieveGeheugenFase = null; bewaar(''); getoond = null; teken(); });
   socket.on('disconnect', function () { $('weg').hidden = false; });
   socket.on('connect', function () { $('weg').hidden = true; });
 
   $('wie').textContent = naam;
   teken();
-  if (DEMO) window.QRTEL = { zet: function (raw, n) { if (n) naam = n; zet(raw); eind = false; podiumOnthuld = false; tussenstandRonde = null; om = {}; eigen = {}; getoond = null; teken(); }, over: function (s) { over = s; pasTijd(); } };
+  if (DEMO) window.QRTEL = { zet: function (raw, n) { if (n) naam = n; zet(raw); eind = false; tussenstandRonde = null; om = {}; eigen = {}; getoond = null; teken(); }, over: function (s) { over = s; pasTijd(); } };
 })();
 </script>
 </body>
