@@ -57,6 +57,21 @@ img, svg { display: block; }
 .knop:active { transform: translateY(1px) scale(.97); }
 .knop:disabled { opacity: .5; cursor: default; }
 
+.muziek-knop {
+  width: 4.4rem; height: 4.4rem; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+  background: var(--kaart-2); color: var(--geel);
+  box-shadow: 0 0 0 .1rem var(--lijn) inset;
+  transition: transform 160ms var(--ease), background-color 180ms ease, color 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.muziek-knop .icoon { width: 2rem; height: 2rem; }
+@media (hover: hover) and (pointer: fine) {
+  .muziek-knop:hover { background: rgba(255, 255, 255, .14); }
+}
+.muziek-knop:active { transform: scale(.95); }
+.muziek-knop.uit { color: var(--stil); }
+
 .icoon { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
 @media (prefers-reduced-motion: reduce) {
