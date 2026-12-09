@@ -294,7 +294,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   <header class="kop">
     <img class="logo" src="elementen/algemeen/logo.svg" alt="Quizrondje">
     <div class="plek" id="plek"></div>
-    <div class="rechts"><span class="binnen" id="binnen" aria-live="polite"></span><span class="pauze-badge" id="pauze-badge" hidden>Gepauzeerd</span><span class="chip merk">Kerstquiz</span><button type="button" class="muziek-knop" id="muziek-knop" aria-label="Achtergrondmuziek aan of uit" aria-pressed="true"></button><div class="timer" id="timer" role="timer" aria-label="Tijd over">
+    <div class="rechts"><span class="binnen" id="binnen" aria-live="polite"></span><span class="pauze-badge" id="pauze-badge" hidden>Gepauzeerd</span><span class="chip merk">Kerstquiz</span><div class="muziek-regelaar"><button type="button" class="muziek-knop" id="muziek-knop" aria-label="Achtergrondmuziek aan of uit" aria-pressed="true"></button><input type="range" class="muziek-schuif" id="muziek-volume" min="0" max="100" value="25" aria-label="Volume achtergrondmuziek"></div><div class="timer" id="timer" role="timer" aria-label="Tijd over">
       <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="baan" cx="50" cy="50" r="46"/><circle class="loop" id="loop" cx="50" cy="50" r="46"/></svg>
       <span id="tijd">45</span>
     </div></div>
@@ -334,40 +334,88 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
   var verbinding = Q.verbind('host'), socket = verbinding.socket, DEMO = verbinding.demo;
   var $ = function (id) { return document.getElementById(id); };
   var podium = $('podium'), scherm = $('scherm'), plek = $('plek'), binnenEl = $('binnen');
-  var bgMuziek = $('achtergrondmuziek'), muziekKnop = $('muziek-knop');
-  var muziekAan = true, gebruikerZetteMuziekUit = false;
+  var bgMuziek = $('achtergrondmuziek'), muziekKnop = $('muziek-knop'), muziekVolume = $('muziek-volume');
+  var muziekAan = true, gebruikerZetteMuziekUit = false, volumeWaarde = 0.25, laatsteVolumeVoorDempen = 0.25;
 
   var icoonUit = '<svg class="icoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+  function pasVolumeVisueel() {
+    if (muziekVolume) {
+      var pct = Math.round(volumeWaarde * 100);
+      muziekVolume.value = String(pct);
+      muziekVolume.style.setProperty('--vol', pct + '%');
+    }
+  }
+  function pasAudioVolume() {
+    if (bgMuziek) {
+      bgMuziek.volume = muziekAan ? volumeWaarde : 0;
+    }
+  }
   function tekenMuziekKnop() {
     if (!muziekKnop) return;
-    muziekKnop.innerHTML = muziekAan ? Q.ICOON.geluid : icoonUit;
-    muziekKnop.classList.toggle('uit', !muziekAan);
-    muziekKnop.setAttribute('aria-pressed', muziekAan ? 'true' : 'false');
-    muziekKnop.setAttribute('aria-label', muziekAan ? 'Achtergrondmuziek dempen' : 'Achtergrondmuziek aanzetten');
+    var actiefGeluid = muziekAan && volumeWaarde > 0;
+    muziekKnop.innerHTML = actiefGeluid ? Q.ICOON.geluid : icoonUit;
+    muziekKnop.classList.toggle('uit', !actiefGeluid);
+    muziekKnop.setAttribute('aria-pressed', actiefGeluid ? 'true' : 'false');
+    muziekKnop.setAttribute('aria-label', actiefGeluid ? 'Achtergrondmuziek dempen' : 'Achtergrondmuziek aanzetten');
   }
   function startAchtergrondmuziek() {
-    if (!bgMuziek || !muziekAan || gebruikerZetteMuziekUit) return;
+    if (!bgMuziek || !muziekAan || gebruikerZetteMuziekUit || volumeWaarde <= 0) return;
+    pasAudioVolume();
     var p = bgMuziek.play();
     if (p && p.catch) p.catch(function () {});
   }
   function pauzeerAchtergrondmuziek() {
     if (bgMuziek && !bgMuziek.paused) bgMuziek.pause();
   }
-  if (bgMuziek) {
-    bgMuziek.volume = 0.25;
-  }
+  pasVolumeVisueel();
+  pasAudioVolume();
   if (muziekKnop) {
     tekenMuziekKnop();
     muziekKnop.onclick = function () {
-      muziekAan = !muziekAan;
-      gebruikerZetteMuziekUit = !muziekAan;
-      tekenMuziekKnop();
-      if (muziekAan) startAchtergrondmuziek();
-      else pauzeerAchtergrondmuziek();
+      if (muziekAan && volumeWaarde > 0) {
+        laatsteVolumeVoorDempen = volumeWaarde;
+        muziekAan = false;
+        gebruikerZetteMuziekUit = true;
+        volumeWaarde = 0;
+        pasVolumeVisueel();
+        pasAudioVolume();
+        tekenMuziekKnop();
+        pauzeerAchtergrondmuziek();
+      } else {
+        volumeWaarde = laatsteVolumeVoorDempen > 0 ? laatsteVolumeVoorDempen : 0.25;
+        muziekAan = true;
+        gebruikerZetteMuziekUit = false;
+        pasVolumeVisueel();
+        pasAudioVolume();
+        tekenMuziekKnop();
+        startAchtergrondmuziek();
+      }
+    };
+  }
+  if (muziekVolume) {
+    muziekVolume.oninput = function () {
+      var n = Math.max(0, Math.min(100, Number(this.value) || 0));
+      volumeWaarde = n / 100;
+      if (volumeWaarde > 0) {
+        laatsteVolumeVoorDempen = volumeWaarde;
+        muziekAan = true;
+        gebruikerZetteMuziekUit = false;
+        pasVolumeVisueel();
+        pasAudioVolume();
+        tekenMuziekKnop();
+        if (fase !== 'lobby' && !pauze) startAchtergrondmuziek();
+      } else {
+        muziekAan = false;
+        gebruikerZetteMuziekUit = true;
+        pasVolumeVisueel();
+        pasAudioVolume();
+        tekenMuziekKnop();
+        pauzeerAchtergrondmuziek();
+      }
     };
   }
   document.addEventListener('pointerdown', function ontgrendelMuziek() {
-    if (muziekAan && !gebruikerZetteMuziekUit && bgMuziek && bgMuziek.paused) {
+    if (muziekAan && !gebruikerZetteMuziekUit && volumeWaarde > 0 && bgMuziek && bgMuziek.paused) {
       startAchtergrondmuziek();
     }
   });
