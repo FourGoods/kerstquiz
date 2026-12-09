@@ -57,20 +57,48 @@ img, svg { display: block; }
 .knop:active { transform: translateY(1px) scale(.97); }
 .knop:disabled { opacity: .5; cursor: default; }
 
-.muziek-knop {
-  width: 4.4rem; height: 4.4rem; padding: 0; border: 0; border-radius: 50%;
-  display: grid; place-items: center; cursor: pointer;
-  background: var(--kaart-2); color: var(--geel);
+.muziek-regelaar {
+  display: inline-flex; align-items: center; gap: .8rem;
+  padding: .35rem .9rem .35rem .35rem;
+  border-radius: 999px;
+  background: var(--kaart-2);
   box-shadow: 0 0 0 .1rem var(--lijn) inset;
+}
+.muziek-knop {
+  width: 3.7rem; height: 3.7rem; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+  background: rgba(255, 255, 255, .06); color: var(--geel);
   transition: transform 160ms var(--ease), background-color 180ms ease, color 180ms ease;
   -webkit-tap-highlight-color: transparent;
 }
-.muziek-knop .icoon { width: 2rem; height: 2rem; }
+.muziek-knop .icoon { width: 1.9rem; height: 1.9rem; }
 @media (hover: hover) and (pointer: fine) {
   .muziek-knop:hover { background: rgba(255, 255, 255, .14); }
 }
 .muziek-knop:active { transform: scale(.95); }
 .muziek-knop.uit { color: var(--stil); }
+
+.muziek-schuif {
+  -webkit-appearance: none; appearance: none;
+  width: 8.5rem; height: .55rem; margin: 0;
+  border-radius: 999px; cursor: pointer;
+  background: linear-gradient(90deg, var(--geel) 0%, var(--geel) var(--vol, 25%), rgba(255, 255, 255, .16) var(--vol, 25%), rgba(255, 255, 255, .16) 100%);
+  outline: none;
+}
+.muziek-schuif::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 0;
+  background: linear-gradient(180deg, var(--geel-licht), var(--geel));
+  box-shadow: 0 0 0 .12rem var(--op-geel), 0 .2rem .6rem rgba(0, 0, 0, .5);
+  cursor: pointer; transition: transform 140ms var(--ease);
+}
+.muziek-schuif::-webkit-slider-thumb:hover { transform: scale(1.15); }
+.muziek-schuif::-moz-range-thumb {
+  width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 0;
+  background: linear-gradient(180deg, var(--geel-licht), var(--geel));
+  box-shadow: 0 0 0 .12rem var(--op-geel), 0 .2rem .6rem rgba(0, 0, 0, .5);
+  cursor: pointer; transition: transform 140ms var(--ease);
+}
 
 .icoon { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
