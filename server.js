@@ -40,6 +40,7 @@ function maakKamer({ code, rondes = 8, maxSpelers = 25, gekochtOp = Date.now() }
     actieveDeelnemers: [],
     huidigeVraagIndex: -1,
     toonEindstand: false,
+    podiumOnthuld: false,
     tussenstandRonde: null,
     quizAntwoorden: {},
     ingediendeAntwoordenPerVraag: {},
@@ -148,6 +149,7 @@ function huidigeStatusPayload(kamer) {
     speelbaarTot: kamer.speelbaarTot,
     huidigeVraagIndex: kamer.huidigeVraagIndex,
     toonEindstand: kamer.toonEindstand,
+    podiumOnthuld: !!kamer.podiumOnthuld,
     tussenstandRonde: kamer.tussenstandRonde,
     actieveDeelnemers: kamer.actieveDeelnemers,
     alleAntwoorden: kamer.quizAntwoorden,
@@ -272,6 +274,7 @@ io.on('connection', (socket) => {
 
     kamer.huidigeVraagIndex = nieuweIndex;
     kamer.toonEindstand = false;
+    kamer.podiumOnthuld = false;
     kamer.tussenstandRonde = null;
     kamer.vraagPauze = false;
     kamer.vraagOver = null;
@@ -298,6 +301,7 @@ io.on('connection', (socket) => {
       return;
     }
     kamer.toonEindstand = false;
+    kamer.podiumOnthuld = false;
     kamer.tussenstandRonde = rondeNr;
     kamer.vraagPauze = false;
     planOpslag();
@@ -315,12 +319,26 @@ io.on('connection', (socket) => {
 
   socket.on('toon-eindstand', () => {
     kamer.toonEindstand = true;
+    kamer.podiumOnthuld = false;
     kamer.tussenstandRonde = null;
     kamer.huidigeVraagIndex = 999;
     kamer.vraagPauze = false;
     kamer.vraagOver = null;
     kamer.vraagTotaal = null;
     planOpslag();
+    io.to(kamer.code).emit('update-status', huidigeStatusPayload(kamer));
+  });
+
+  socket.on('podium-onthuld', () => {
+    const toegang = beoordeelKamer(kamer);
+    if (!toegang.ok) {
+      socket.emit('kamer-fout', { reden: toegang.reden, melding: toegang.melding });
+      return;
+    }
+    kamer.toonEindstand = true;
+    kamer.podiumOnthuld = true;
+    planOpslag();
+    io.to(kamer.code).emit('podium-onthuld');
     io.to(kamer.code).emit('update-status', huidigeStatusPayload(kamer));
   });
 
@@ -358,6 +376,7 @@ io.on('connection', (socket) => {
     // gekochtOp, geldigTot, gestartOp en speelbaarTot blijven bewust staan
     kamer.huidigeVraagIndex = -1;
     kamer.toonEindstand = false;
+    kamer.podiumOnthuld = false;
     kamer.tussenstandRonde = null;
     kamer.actieveDeelnemers = [];
     kamer.quizAntwoorden = {};
