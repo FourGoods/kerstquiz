@@ -480,11 +480,12 @@
   }
 
   function maakServer(zendUit) {
-    var s = { idx: -1, eind: false, tussenstandRonde: null, pauze: false, over: null, totaal: null, namen: [], antw: {} };
+    var s = { idx: -1, eind: false, podiumOnthuld: false, tussenstandRonde: null, pauze: false, over: null, totaal: null, namen: [], antw: {} };
     function status() {
       return {
         huidigeVraagIndex: s.idx,
         toonEindstand: s.eind,
+        podiumOnthuld: s.podiumOnthuld,
         tussenstandRonde: s.tussenstandRonde,
         pauze: s.pauze,
         over: s.over,
@@ -511,12 +512,12 @@
           zendUit('update-status', status());
         }
         else if (ev === 'volgende-vraag') {
-          s.idx = d; s.eind = false; s.tussenstandRonde = null; s.pauze = false; s.over = null; s.totaal = null;
+          s.idx = d; s.eind = false; s.podiumOnthuld = false; s.tussenstandRonde = null; s.pauze = false; s.over = null; s.totaal = null;
           zendUit('zet-vraag', d);
           zendUit('update-status', status());
         }
         else if (ev === 'toon-tussenstand') {
-          s.tussenstandRonde = d; s.eind = false; s.pauze = false;
+          s.tussenstandRonde = d; s.eind = false; s.podiumOnthuld = false; s.pauze = false;
           zendUit('toon-tussenstand', d);
           zendUit('update-status', status());
         }
@@ -534,11 +535,16 @@
           zendUit('update-ingezonden', { vraagIndex: d.vraagIndex, aantal: aantal, totaal: s.namen.length, alleAntwoorden: s.antw });
         }
         else if (ev === 'toon-eindstand') {
-          s.eind = true; s.tussenstandRonde = null; s.idx = 999; s.pauze = false;
+          s.eind = true; s.podiumOnthuld = false; s.tussenstandRonde = null; s.idx = 999; s.pauze = false;
+          zendUit('update-status', status());
+        }
+        else if (ev === 'podium-onthuld') {
+          s.eind = true; s.podiumOnthuld = true;
+          zendUit('podium-onthuld');
           zendUit('update-status', status());
         }
         else if (ev === 'reset-quiz') {
-          s.idx = -1; s.eind = false; s.tussenstandRonde = null; s.pauze = false; s.over = null; s.totaal = null; s.namen = []; s.antw = {};
+          s.idx = -1; s.eind = false; s.podiumOnthuld = false; s.tussenstandRonde = null; s.pauze = false; s.over = null; s.totaal = null; s.namen = []; s.antw = {};
           zendUit('quiz-gereset');
         }
       }
@@ -552,7 +558,11 @@
     function na(ms) { clearTimeout(t); t = setTimeout(volgende, SNEL ? Math.min(ms, 900) : ms); }
     function volgende() {
       var i = lees(sv.s.idx).i, r = overzichtRonde(i);
-      if (r === LAATSTE) return basis('toon-eindstand');
+      if (r === LAATSTE) {
+        basis('toon-eindstand');
+        setTimeout(function () { basis('podium-onthuld'); }, SNEL ? 900 : 12000);
+        return;
+      }
       if (r) { basis('volgende-vraag', soloVorm(RONDES[r + 1].van)); return plan(); }
       var ronde = RONDES[actieveVragen[i].r];
       if (i < ronde.tot) basis('volgende-vraag', soloVorm(i + 1));
