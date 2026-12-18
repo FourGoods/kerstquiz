@@ -319,16 +319,26 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 .knop-secundair { display: inline-flex; align-items: center; justify-content: center; min-height: 3.3em; padding: 0 1.8em; border: 0; border-radius: 999px; background: var(--kaart-2); box-shadow: 0 0 0 .1rem var(--lijn) inset; color: var(--ink); font-size: 1.5rem; font-weight: 700; cursor: pointer; transition: background-color 180ms ease, transform 160ms var(--ease); }
 .knop-secundair:hover, .knop-secundair:focus-visible { background: rgba(255, 255, 255, .14); }
 .knop-secundair:active { transform: scale(.97); }
-.muziek-pijl { position: fixed; right: 5.2rem; bottom: 4.6rem; z-index: 26; display: inline-flex; flex-direction: column; align-items: center; gap: .4rem; color: var(--geel); filter: drop-shadow(0 .6rem 1.8rem rgba(0, 0, 0, .75)); animation: wijs 1.2s ease-in-out infinite; pointer-events: none; }
+
+.muziek-pijl { position: fixed; right: 6.2rem; top: 9.8rem; z-index: 26; display: inline-flex; flex-direction: column; align-items: center; gap: .4rem; color: var(--geel); filter: drop-shadow(0 .6rem 1.8rem rgba(0, 0, 0, .75)); animation: wijs-op 1.2s ease-in-out infinite; pointer-events: none; }
 .muziek-pijl[hidden] { display: none; }
 .muziek-pijl svg { width: 5.2rem; height: 5.2rem; stroke: currentColor; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-@keyframes wijs { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(.4rem, -.6rem); } }
+@keyframes wijs-op { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(.4rem, -.6rem); } }
 
-.bed { position: absolute; right: 1.1rem; bottom: 1.1rem; z-index: 25; display: flex; flex-direction: column; align-items: flex-end; gap: .8rem; }
+.info-pijl { position: fixed; right: 5.2rem; bottom: 4.6rem; z-index: 26; display: inline-flex; flex-direction: column; align-items: center; gap: .4rem; color: var(--geel); filter: drop-shadow(0 .6rem 1.8rem rgba(0, 0, 0, .75)); animation: wijs-neer 1.2s ease-in-out infinite; pointer-events: none; }
+.info-pijl[hidden] { display: none; }
+.info-pijl svg { width: 5.2rem; height: 5.2rem; stroke: currentColor; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes wijs-neer { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(.4rem, .6rem); } }
+
+.podium.muziek-uitleg-actief .kop { z-index: 25; }
+.podium.muziek-uitleg-actief .muziek-regelaar { position: relative; z-index: 26; border-radius: 99px; box-shadow: 0 0 0 .35rem rgba(239, 196, 84, .35), 0 0 2.4rem rgba(239, 196, 84, .75); }
+
+.bed { position: absolute; right: 1.1rem; bottom: 1.1rem; z-index: 10; display: flex; flex-direction: column; align-items: flex-end; gap: .8rem; }
+.podium.info-uitleg-actief .bed { z-index: 25; }
 .bed-knop { width: 2.9rem; height: 2.9rem; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: rgba(31, 33, 71, .9); color: var(--zacht); box-shadow: 0 0 0 .1rem var(--lijn) inset; opacity: .5; transition: opacity 200ms ease, background-color 200ms ease, color 200ms ease; }
 .bed-knop .icoon { width: 1.9rem; height: 1.9rem; stroke-width: 2.6; }
 .bed-knop:hover, .bed-knop:focus-visible, .bed.open .bed-knop { opacity: 1; background: var(--geel); color: var(--op-geel); }
-.podium.muziek-uitleg-actief .bed-knop { opacity: 1; background: var(--geel); color: var(--op-geel); box-shadow: 0 0 0 .35rem rgba(239, 196, 84, .35), 0 0 2.4rem rgba(239, 196, 84, .75); }
+.podium.info-uitleg-actief .bed-knop { opacity: 1; background: var(--geel); color: var(--op-geel); box-shadow: 0 0 0 .35rem rgba(239, 196, 84, .35), 0 0 2.4rem rgba(239, 196, 84, .75); }
 .bed-menu { display: grid; gap: .4rem; padding: .6rem; border-radius: 1.4rem; background: rgba(11, 12, 26, .96); box-shadow: 0 0 0 .1rem var(--lijn) inset, 0 2rem 4rem -1rem #000; animation: in 220ms var(--ease) both; }
 .bed-menu[hidden] { display: none; }
 .bed-menu button { display: flex; align-items: center; justify-content: space-between; gap: 2rem; height: 3.6rem; padding: 0 1.2rem; border: 0; border-radius: .9rem; background: none; color: var(--ink); font-size: 1.5rem; font-weight: 700; white-space: nowrap; cursor: pointer; text-align: left; }
@@ -371,13 +381,26 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 
   <div class="bevestig-laag" id="muziek-uitleg-laag" role="dialog" aria-modal="true" aria-labelledby="muziek-uitleg-titel" hidden>
     <div class="muziek-pijl" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 17H8M17 17V8"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
     </div>
     <div class="bevestig-kaart">
       <h2 id="muziek-uitleg-titel">Achtergrondmuziek in deze kerstquiz</h2>
-      <p>Deze kerstquiz bevat achtergrondmuziek. Rechtsonder zie je de pijl naar het bedieningspaneel waarmee je de muziek aan, uit en harder of zachter kunt zetten. Zet het geluid aan als je dit wilt.</p>
+      <p>Deze kerstquiz bevat achtergrondmuziek. Rechtsboven zie je de pijl naar het bedieningspaneel waarmee je de muziek aan, uit en harder of zachter kunt zetten. Zet het geluid aan als je dit wilt.</p>
       <div class="bevestig-acties">
-        <button type="button" class="knop" id="muziek-uitleg-door">Verder naar ronde 1 <span class="pijl"><svg class="icoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+        <button type="button" class="knop" id="muziek-uitleg-door">Verder <span class="pijl"><svg class="icoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bevestig-laag" id="info-uitleg-laag" role="dialog" aria-modal="true" aria-labelledby="info-uitleg-titel" hidden>
+    <div class="info-pijl" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 17H8M17 17V8"/></svg>
+    </div>
+    <div class="bevestig-kaart">
+      <h2 id="info-uitleg-titel">Bediening &amp; sneltoetsen</h2>
+      <p>Rechtsonder bij het <strong>i</strong>-teken vind je de informatie van de sneltoetsen: <strong>Pauze</strong>, <strong>Volgende</strong>, <strong>Volledig scherm</strong> en <strong>Opnieuw beginnen</strong>.</p>
+      <div class="bevestig-acties">
+        <button type="button" class="knop" id="info-uitleg-door">Verder naar ronde 1 <span class="pijl"><svg class="icoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
       </div>
     </div>
   </div>
@@ -877,6 +900,12 @@ window.QRPodium = (function () {
     podium.classList.remove('muziek-uitleg-actief');
   }
 
+  function sluitInfoUitleg() {
+    var laag = $('info-uitleg-laag');
+    if (laag) laag.hidden = true;
+    podium.classList.remove('info-uitleg-actief');
+  }
+
   function lobby() {
     stop(); zetFase('lobby'); plek.innerHTML = '';
     uitgesteldeOnthullingen = [];
@@ -903,6 +932,8 @@ window.QRPodium = (function () {
     var doorKnop = $('bevestig-door');
     var muziekUitlegLaag = $('muziek-uitleg-laag');
     var muziekUitlegDoorKnop = $('muziek-uitleg-door');
+    var infoUitlegLaag = $('info-uitleg-laag');
+    var infoUitlegDoorKnop = $('info-uitleg-door');
 
     $('start').onclick = function () {
       if (fase !== 'lobby') return;
@@ -933,6 +964,19 @@ window.QRPodium = (function () {
     if (muziekUitlegDoorKnop) {
       muziekUitlegDoorKnop.onclick = function () {
         sluitMuziekUitleg();
+        if (fase !== 'lobby') return;
+        if (infoUitlegLaag) {
+          infoUitlegLaag.hidden = false;
+          podium.classList.add('info-uitleg-actief');
+          if (infoUitlegDoorKnop) infoUitlegDoorKnop.focus();
+        } else {
+          intro(beginRonde);
+        }
+      };
+    }
+    if (infoUitlegDoorKnop) {
+      infoUitlegDoorKnop.onclick = function () {
+        sluitInfoUitleg();
         if (fase === 'lobby') intro(beginRonde);
       };
     }
@@ -976,6 +1020,7 @@ window.QRPodium = (function () {
 
   function intro(r) {
     sluitMuziekUitleg();
+    sluitInfoUitleg();
     stop(); zetFase('intro'); ronde = r; plek.innerHTML = '';
     uitgesteldeOnthullingen = [];
     actieveUitgesteldeRonde = null;
@@ -1592,6 +1637,19 @@ window.QRPodium = (function () {
       var muziekUitlegLaag = $('muziek-uitleg-laag');
       if (muziekUitlegLaag && !muziekUitlegLaag.hidden) {
         sluitMuziekUitleg();
+        var infoLaag = $('info-uitleg-laag');
+        if (infoLaag) {
+          infoLaag.hidden = false;
+          podium.classList.add('info-uitleg-actief');
+          if ($('info-uitleg-door')) $('info-uitleg-door').focus();
+        } else if (fase === 'lobby') {
+          intro(beginRonde);
+        }
+        return;
+      }
+      var infoUitlegLaag = $('info-uitleg-laag');
+      if (infoUitlegLaag && !infoUitlegLaag.hidden) {
+        sluitInfoUitleg();
         if (fase === 'lobby') intro(beginRonde);
         return;
       }
