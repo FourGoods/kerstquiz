@@ -320,10 +320,10 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 .knop-secundair:hover, .knop-secundair:focus-visible { background: rgba(255, 255, 255, .14); }
 .knop-secundair:active { transform: scale(.97); }
 
-.muziek-pijl { position: fixed; right: 6.2rem; top: 9.8rem; z-index: 26; display: inline-flex; flex-direction: column; align-items: center; gap: .4rem; color: var(--geel); filter: drop-shadow(0 .6rem 1.8rem rgba(0, 0, 0, .75)); animation: wijs-op 1.2s ease-in-out infinite; pointer-events: none; }
+.muziek-pijl { position: fixed; left: 50%; right: auto; top: 10.8rem; z-index: 26; display: inline-flex; flex-direction: column; align-items: center; gap: .4rem; color: var(--geel); filter: drop-shadow(0 .6rem 1.8rem rgba(0, 0, 0, .75)); transform: translateX(-50%); animation: wijs-op 1.2s ease-in-out infinite; pointer-events: none; }
 .muziek-pijl[hidden] { display: none; }
 .muziek-pijl svg { width: 5.2rem; height: 5.2rem; stroke: currentColor; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-@keyframes wijs-op { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(.4rem, -.6rem); } }
+@keyframes wijs-op { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-.6rem); } }
 
 .info-pijl { position: fixed; right: 5.2rem; bottom: 4.6rem; z-index: 26; display: inline-flex; flex-direction: column; align-items: center; gap: .4rem; color: var(--geel); filter: drop-shadow(0 .6rem 1.8rem rgba(0, 0, 0, .75)); animation: wijs-neer 1.2s ease-in-out infinite; pointer-events: none; }
 .info-pijl[hidden] { display: none; }
@@ -381,7 +381,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 
   <div class="bevestig-laag" id="muziek-uitleg-laag" role="dialog" aria-modal="true" aria-labelledby="muziek-uitleg-titel" hidden>
     <div class="muziek-pijl" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M12 19V5M12 5l-6 6M12 5l6 6"/></svg>
     </div>
     <div class="bevestig-kaart">
       <h2 id="muziek-uitleg-titel">Achtergrondmuziek in deze kerstquiz</h2>
@@ -681,6 +681,17 @@ window.QRPodium = (function () {
   var MUZIEK_TIJD_SLEUTEL = 'qr_host_muziek_tijd' + (verbinding.kamer ? '_' + verbinding.kamer : '');
   var opgeslagenMuziekTijd = 0, muziekTijdHersteld = false;
 
+  function positioneerMuziekPijl() {
+    var regelaar = podium.querySelector('.muziek-regelaar');
+    var pijl = document.querySelector('#muziek-uitleg-laag .muziek-pijl');
+    if (!regelaar || !pijl) return;
+    var r = regelaar.getBoundingClientRect();
+    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    pijl.style.left = ((r.left + r.width / 2) / rem).toFixed(2) + 'rem';
+    pijl.style.right = 'auto';
+    pijl.style.top = ((r.bottom + 0.8 * rem) / rem).toFixed(2) + 'rem';
+  }
+
   try {
     var rawTijd = Number(sessionStorage.getItem(MUZIEK_TIJD_SLEUTEL));
     if (!isNaN(rawTijd) && rawTijd > 0) opgeslagenMuziekTijd = rawTijd;
@@ -955,6 +966,7 @@ window.QRPodium = (function () {
         if (muziekUitlegLaag) {
           muziekUitlegLaag.hidden = false;
           podium.classList.add('muziek-uitleg-actief');
+          positioneerMuziekPijl();
           if (muziekUitlegDoorKnop) muziekUitlegDoorKnop.focus();
         } else {
           intro(beginRonde);
@@ -1241,8 +1253,11 @@ window.QRPodium = (function () {
     if (cp) { var c = 2.2; cp.style.setProperty('--ct', c + 'rem'); while (cp.offsetHeight > cp.parentNode.clientHeight - 5 * rem && c > 1.5) { c -= .1; cp.style.setProperty('--ct', c.toFixed(1) + 'rem'); } }
   }
   var pasT = null;
-  window.addEventListener('resize', function () { clearTimeout(pasT); pasT = setTimeout(function () { pas(); pasOverzicht(); }, 120); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { pas(); pasOverzicht(); });
+  window.addEventListener('resize', function () {
+    clearTimeout(pasT);
+    pasT = setTimeout(function () { pas(); pasOverzicht(); positioneerMuziekPijl(); }, 120);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { pas(); pasOverzicht(); positioneerMuziekPijl(); });
 
   function tekenTimer(direct) {
     var t = $('timer'), l = $('loop');
