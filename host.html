@@ -249,7 +249,6 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 .zij .site span { display: block; font-size: 1.5rem; font-weight: 600; color: var(--zacht); }
 .zij .site b { display: block; margin-top: .3rem; font: 800 2.6rem/1 var(--font-kop); color: var(--geel); }
 
-/* ===== Podium-onthulling: plek 3, 2 en 1 om de beurt, met tromgeroffel en confetti ===== */
 .pd { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1.6rem; }
 .pd-kop { display: grid; place-items: center; min-height: 5.2rem; text-align: center; }
 .pd-kop h1 { font-size: 3.6rem; font-weight: 800; line-height: 1.05; animation: pd-kop 520ms var(--ease) both; }
@@ -265,7 +264,6 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 .pd-zuil { position: relative; height: 100%; min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) var(--h); justify-items: center; gap: 1.2rem; transition: opacity 500ms ease; }
 .pd-zuil.dim { opacity: .4; }
 
-/* Schijnwerper die tijdens het geroffel over de zuil zwaait */
 .pd-licht { position: absolute; left: -20%; bottom: var(--h); width: 140%; height: 38rem; z-index: 0; pointer-events: none; opacity: 0; transform-origin: 50% 0; background: conic-gradient(from 158deg at 50% 0, transparent 0deg, rgba(255, 236, 180, .16) 10deg, rgba(255, 240, 200, .3) 22deg, rgba(255, 236, 180, .16) 34deg, transparent 44deg, transparent 360deg); -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 55%); mask-image: linear-gradient(180deg, transparent 0, #000 55%); transition: opacity 500ms ease; }
 .pd-zuil.rof .pd-licht { opacity: 1; animation: pd-zwaai 800ms ease-in-out infinite alternate; }
 .pd-zuil.aan .pd-licht { opacity: .4; }
@@ -297,9 +295,7 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 
 .pd-blok { position: relative; z-index: 1; width: 100%; height: 100%; overflow: hidden; border-radius: 1.6rem 1.6rem .6rem .6rem; background: var(--kaart-2); box-shadow: 0 0 0 .1rem var(--lijn) inset; display: grid; place-items: start center; padding-top: 2.2rem; font: 800 6rem/1 var(--font-kop); color: var(--stil); transform-origin: bottom; animation: pd-rijs 900ms var(--ease) both; transition: color 400ms ease, box-shadow 600ms ease; }
 @keyframes pd-rijs { from { transform: scaleY(.04); } }
-/* Sneeuwrandje bovenop elk blok */
 .pd-blok::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1.3rem; background: radial-gradient(1.7rem 1.2rem at 50% 0, rgba(255, 255, 255, .95) 97%, transparent) 0 0 / 3.2rem 1.3rem repeat-x; }
-/* Glans die bij de onthulling over het blok trekt */
 .pd-blok::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%); transform: translateX(-120%); }
 .pd-zuil.aan .pd-blok::before { animation: pd-glans 1100ms ease-out 150ms both; }
 @keyframes pd-glans { to { transform: translateX(120%); } }
@@ -323,15 +319,16 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 .knop-secundair { display: inline-flex; align-items: center; justify-content: center; min-height: 3.3em; padding: 0 1.8em; border: 0; border-radius: 999px; background: var(--kaart-2); box-shadow: 0 0 0 .1rem var(--lijn) inset; color: var(--ink); font-size: 1.5rem; font-weight: 700; cursor: pointer; transition: background-color 180ms ease, transform 160ms var(--ease); }
 .knop-secundair:hover, .knop-secundair:focus-visible { background: rgba(255, 255, 255, .14); }
 .knop-secundair:active { transform: scale(.97); }
-.muziek-pijl { position: fixed; top: 10.6rem; right: 11.5rem; z-index: 25; display: inline-flex; flex-direction: column; align-items: center; gap: .4rem; color: var(--geel); filter: drop-shadow(0 .6rem 1.8rem rgba(0, 0, 0, .75)); animation: wijs 1.2s ease-in-out infinite; pointer-events: none; }
+.muziek-pijl { position: fixed; right: 5.2rem; bottom: 4.6rem; z-index: 26; display: inline-flex; flex-direction: column; align-items: center; gap: .4rem; color: var(--geel); filter: drop-shadow(0 .6rem 1.8rem rgba(0, 0, 0, .75)); animation: wijs 1.2s ease-in-out infinite; pointer-events: none; }
 .muziek-pijl[hidden] { display: none; }
 .muziek-pijl svg { width: 5.2rem; height: 5.2rem; stroke: currentColor; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes wijs { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(.4rem, -.6rem); } }
 
-.bed { position: absolute; right: 1.1rem; bottom: 1.1rem; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: .8rem; }
+.bed { position: absolute; right: 1.1rem; bottom: 1.1rem; z-index: 25; display: flex; flex-direction: column; align-items: flex-end; gap: .8rem; }
 .bed-knop { width: 2.9rem; height: 2.9rem; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: rgba(31, 33, 71, .9); color: var(--zacht); box-shadow: 0 0 0 .1rem var(--lijn) inset; opacity: .5; transition: opacity 200ms ease, background-color 200ms ease, color 200ms ease; }
 .bed-knop .icoon { width: 1.9rem; height: 1.9rem; stroke-width: 2.6; }
 .bed-knop:hover, .bed-knop:focus-visible, .bed.open .bed-knop { opacity: 1; background: var(--geel); color: var(--op-geel); }
+.podium.muziek-uitleg-actief .bed-knop { opacity: 1; background: var(--geel); color: var(--op-geel); box-shadow: 0 0 0 .35rem rgba(239, 196, 84, .35), 0 0 2.4rem rgba(239, 196, 84, .75); }
 .bed-menu { display: grid; gap: .4rem; padding: .6rem; border-radius: 1.4rem; background: rgba(11, 12, 26, .96); box-shadow: 0 0 0 .1rem var(--lijn) inset, 0 2rem 4rem -1rem #000; animation: in 220ms var(--ease) both; }
 .bed-menu[hidden] { display: none; }
 .bed-menu button { display: flex; align-items: center; justify-content: space-between; gap: 2rem; height: 3.6rem; padding: 0 1.2rem; border: 0; border-radius: .9rem; background: none; color: var(--ink); font-size: 1.5rem; font-weight: 700; white-space: nowrap; cursor: pointer; text-align: left; }
@@ -374,11 +371,11 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 
   <div class="bevestig-laag" id="muziek-uitleg-laag" role="dialog" aria-modal="true" aria-labelledby="muziek-uitleg-titel" hidden>
     <div class="muziek-pijl" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 17H8M17 17V8"/></svg>
     </div>
     <div class="bevestig-kaart">
       <h2 id="muziek-uitleg-titel">Achtergrondmuziek in deze kerstquiz</h2>
-      <p>Deze kerstquiz bevat achtergrondmuziek. Rechtsboven zie je de pijl naar het icoon waarmee je de muziek aan, uit en harder of zachter kunt zetten. Zet het geluid aan als je dit wilt.</p>
+      <p>Deze kerstquiz bevat achtergrondmuziek. Rechtsonder zie je de pijl naar het bedieningspaneel waarmee je de muziek aan, uit en harder of zachter kunt zetten. Zet het geluid aan als je dit wilt.</p>
       <div class="bevestig-acties">
         <button type="button" class="knop" id="muziek-uitleg-door">Verder naar ronde 1 <span class="pijl"><svg class="icoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
       </div>
@@ -400,9 +397,6 @@ body { height: 100vh; overflow: hidden; display: grid; place-items: center; back
 
 <script src="vragen.js"></script>
 <script>
-/* Podium-onthulling voor het grote scherm: plek 3, 2 en 1 om de beurt.
-   Tromgeroffel, bekkenslag, fanfare en arrenbellen komen uit de Web Audio API, er zijn geen geluidsbestanden nodig.
-   Gebruik: QRPodium.start({ podium, toon, lijst, totaal, snel, direct, klaar })  en  QRPodium.stop() */
 window.QRPodium = (function () {
   'use strict';
   var KLEUR = ['#efc454', '#ffdf7e', '#d63344', '#2a9d63', '#ffffff'];
@@ -413,7 +407,6 @@ window.QRPodium = (function () {
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function straks(f, ms) { timers.push(setTimeout(f, ms)); }
 
-  /* ---------- Geluid ---------- */
   function audio() {
     var C = window.AudioContext || window.webkitAudioContext;
     if (!C) return null;
@@ -446,12 +439,12 @@ window.QRPodium = (function () {
     g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + duur);
     o.connect(g); g.connect(uit); o.start(t); o.stop(t + duur + .05);
   }
-  function slag(t, v) { // één tik op de kleine trom
+  function slag(t, v) {
     var g = ruisBron(t, .14, 'bandpass', 2400, .6);
     g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .11);
     toon(t, 'triangle', 210, 150, v * .5, .08);
   }
-  function roffel(duur, groots) { // steeds sneller en harder
+  function roffel(duur, groots) {
     if (!audio()) return;
     var t0 = actx.currentTime + .03, t = t0, i = 0, deel;
     while (t < t0 + duur) {
@@ -459,22 +452,22 @@ window.QRPodium = (function () {
       slag(t, (.1 + .5 * deel * deel + (i % 2 ? 0 : .05)) * (.85 + Math.random() * .3));
       t += (.075 - .04 * deel) * (.94 + Math.random() * .12); i++;
     }
-    var bed = ruisBron(t0, duur, 'bandpass', 3200, .5); // snarenruis onder de tikken
+    var bed = ruisBron(t0, duur, 'bandpass', 3200, .5);
     bed.gain.setValueAtTime(.001, t0); bed.gain.exponentialRampToValueAtTime(groots ? .22 : .14, t0 + duur);
-    if (groots) { // lage pauk eronder bij de winnaar
+    if (groots) {
       var o = actx.createOscillator(), g = actx.createGain();
       o.type = 'sine'; o.frequency.value = 58;
       g.gain.setValueAtTime(.001, t0); g.gain.exponentialRampToValueAtTime(.5, t0 + duur);
       o.connect(g); g.connect(uit); o.start(t0); o.stop(t0 + duur);
     }
   }
-  function knal(t, kracht) { // slotslag: kleine trom, bekken en grote trom
+  function knal(t, kracht) {
     slag(t, .9 * kracht);
     var b = ruisBron(t, 2.4, 'highpass', 5200, .5);
     b.gain.setValueAtTime(.55 * kracht, t); b.gain.exponentialRampToValueAtTime(.001, t + 2.2);
     toon(t, 'sine', 130, 42, .9 * kracht, .5);
   }
-  function koper(t, freq, duur, v) { // koperblazer
+  function koper(t, freq, duur, v) {
     var f = actx.createBiquadFilter(), g = actx.createGain();
     f.type = 'lowpass'; f.Q.value = 1;
     f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(2600, t + .08); f.frequency.exponentialRampToValueAtTime(1300, t + duur);
@@ -501,7 +494,6 @@ window.QRPodium = (function () {
     }
   }
 
-  /* ---------- Confetti ---------- */
   function confetti(stage) {
     var rustig = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     doek = document.createElement('canvas'); doek.className = 'pd-confetti'; stage.appendChild(doek);
@@ -511,7 +503,7 @@ window.QRPodium = (function () {
     function stuk(x, y, vx, vy) {
       P.push({ x: x, y: y, vx: vx, vy: vy, g: u * (.55 + Math.random() * .7), k: KLEUR[Math.floor(Math.random() * KLEUR.length)], rot: Math.random() * 6.28, vr: (Math.random() - .5) * 10, fase: Math.random() * 6.28, rond: Math.random() < .22 });
     }
-    for (var i = 0; i < (rustig ? 50 : 170); i++) { // twee kanonnen vanuit de onderhoeken
+    for (var i = 0; i < (rustig ? 50 : 170); i++) {
       var links = i % 2 === 0, hoek = (links ? -75 + Math.random() * 40 : -105 - Math.random() * 40) * Math.PI / 180, v = u * (60 + Math.random() * 70);
       stuk(links ? -u : W + u, H * .98, Math.cos(hoek) * v, Math.sin(hoek) * v);
     }
@@ -540,11 +532,9 @@ window.QRPodium = (function () {
     cancelAnimationFrame(raf);
     if (doek) { doek.remove(); doek = null; }
     if (flits) { flits.remove(); flits = null; }
-    if (uit) { try { uit.disconnect(); } catch (e) {} uit = null; } // kapt geluid af dat nog gepland stond
+    if (uit) { try { uit.disconnect(); } catch (e) {} uit = null; }
   }
 
-  /* Spelers met dezelfde plek delen één blok. Het podium toont altijd de drie hoogste scores:
-     bij twee spelers op plek 2 staat de volgende score dus gewoon op plek 3. */
   function groepen(lijst) {
     var uit = [], vorige = null;
     lijst.forEach(function (s) {
@@ -559,7 +549,6 @@ window.QRPodium = (function () {
     return n.length > 1 ? n.slice(0, -1).join(', ') + ' en ' + n[n.length - 1] : n[0];
   }
 
-  /* ---------- De onthulling ---------- */
   function start(o) {
     stop();
     var alleGroepen = groepen(o.lijst || []), top = alleGroepen.slice(0, 3), stage = o.podium, M = o.snel ? .1 : 1, stil = !!o.snel || !!o.direct;
@@ -568,7 +557,7 @@ window.QRPodium = (function () {
     function zuil(i) {
       var g = top[i];
       if (!g) return '<div></div>';
-      var n = g.namen.length, toon = g.namen.slice(0, 4), h = Math.max([18, 13, 9][i] - Math.max(Math.min(n, 5) - 1 - i, 0) * 3.2, 6.5); // lager blok als er meer namen boven moeten passen
+      var n = g.namen.length, toon = g.namen.slice(0, 4), h = Math.max([18, 13, 9][i] - Math.max(Math.min(n, 5) - 1 - i, 0) * 3.2, 6.5);
       return '<div class="pd-zuil ' + MEDAILLE[i] + (n > 1 ? ' meer' : '') + '" data-slot="' + i + '" style="--h:' + h + 'rem"><i class="pd-licht"></i>' +
         '<div class="pd-wie"><span class="pd-vraag" aria-hidden="true">?</span><div class="pd-naam">' + (i === 0 ? STER : '') +
         '<em class="pd-lint">' + (i === 0 ? (n > 1 ? 'Winnaars' : 'Winnaar') : g.plaats + 'e plaats') + '</em>' +
@@ -583,7 +572,7 @@ window.QRPodium = (function () {
     function titel(html) { kop.innerHTML = '<h1>' + html + '</h1>'; }
     function el(i) { return wortel.querySelector('[data-slot="' + i + '"]'); }
     function alle(f) { top.forEach(function (_, i) { f(el(i), i); }); }
-    function pasNaam(z, breedte) { // lange namen kleiner zetten in plaats van afkappen
+    function pasNaam(z, breedte) {
       var rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       Array.prototype.forEach.call(z.querySelectorAll('.pd-naam strong'), function (s) {
         s.style.fontSize = '';
@@ -639,13 +628,13 @@ window.QRPodium = (function () {
     }
 
     if (!top.length) { titel('Dat was de kerstquiz'); return klaar(); }
-    if (o.direct) { // scherm ververst nadat de onthulling al geweest is: meteen de eindstand
+    if (o.direct) {
       alle(function (z) { z.classList.add('aan'); });
       titel(slottitel());
       return klaar();
     }
     titel(top.length > 2 ? 'De top 3 van de <em>kerstquiz</em>' : 'De uitslag van de <em>kerstquiz</em>');
-    if (!stil) audio(); // alvast wakker maken, de host heeft net geklikt
+    if (!stil) audio();
     var volgorde = [2, 1, 0].filter(function (i) { return top[i]; });
     function door() {
       if (!volgorde.length) return klaar();
@@ -666,6 +655,47 @@ window.QRPodium = (function () {
   var podium = $('podium'), scherm = $('scherm'), plek = $('plek'), binnenEl = $('binnen');
   var bgMuziek = $('achtergrondmuziek'), muziekKnop = $('muziek-knop'), muziekVolume = $('muziek-volume');
   var muziekAan = true, gebruikerZetteMuziekUit = false, volumeWaarde = 0.25, laatsteVolumeVoorDempen = 0.25;
+  var MUZIEK_TIJD_SLEUTEL = 'qr_host_muziek_tijd' + (verbinding.kamer ? '_' + verbinding.kamer : '');
+  var opgeslagenMuziekTijd = 0, muziekTijdHersteld = false;
+
+  try {
+    var rawTijd = Number(sessionStorage.getItem(MUZIEK_TIJD_SLEUTEL));
+    if (!isNaN(rawTijd) && rawTijd > 0) opgeslagenMuziekTijd = rawTijd;
+  } catch (e) {}
+
+  function bewaarMuziekTijd() {
+    if (!bgMuziek) return;
+    try {
+      if (bgMuziek.currentTime > 0) {
+        opgeslagenMuziekTijd = bgMuziek.currentTime;
+        sessionStorage.setItem(MUZIEK_TIJD_SLEUTEL, String(bgMuziek.currentTime));
+      }
+    } catch (e) {}
+  }
+
+  function herstelMuziekTijd() {
+    if (!bgMuziek || muziekTijdHersteld || opgeslagenMuziekTijd <= 0) return;
+    var duur = bgMuziek.duration;
+    if (typeof duur === 'number' && !isNaN(duur) && duur > 0) {
+      try {
+        bgMuziek.currentTime = opgeslagenMuziekTijd % duur;
+        muziekTijdHersteld = true;
+      } catch (e) {}
+    } else if (bgMuziek.readyState >= 1) {
+      try {
+        bgMuziek.currentTime = opgeslagenMuziekTijd;
+        muziekTijdHersteld = true;
+      } catch (e) {}
+    }
+  }
+
+  if (bgMuziek) {
+    bgMuziek.addEventListener('loadedmetadata', herstelMuziekTijd);
+    bgMuziek.addEventListener('timeupdate', bewaarMuziekTijd);
+    bgMuziek.addEventListener('pause', bewaarMuziekTijd);
+  }
+  window.addEventListener('pagehide', bewaarMuziekTijd);
+  window.addEventListener('beforeunload', bewaarMuziekTijd);
 
   var icoonUit = '<svg class="icoon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
   function pasVolumeVisueel() {
@@ -690,11 +720,13 @@ window.QRPodium = (function () {
   }
   function startAchtergrondmuziek() {
     if (!bgMuziek || !muziekAan || gebruikerZetteMuziekUit || volumeWaarde <= 0) return;
+    herstelMuziekTijd();
     pasAudioVolume();
     var p = bgMuziek.play();
     if (p && p.catch) p.catch(function () {});
   }
   function pauzeerAchtergrondmuziek() {
+    bewaarMuziekTijd();
     if (bgMuziek && !bgMuziek.paused) bgMuziek.pause();
   }
   pasVolumeVisueel();
@@ -842,6 +874,7 @@ window.QRPodium = (function () {
   function sluitMuziekUitleg() {
     var laag = $('muziek-uitleg-laag');
     if (laag) laag.hidden = true;
+    podium.classList.remove('muziek-uitleg-actief');
   }
 
   function lobby() {
@@ -890,6 +923,7 @@ window.QRPodium = (function () {
         if (fase !== 'lobby') return;
         if (muziekUitlegLaag) {
           muziekUitlegLaag.hidden = false;
+          podium.classList.add('muziek-uitleg-actief');
           if (muziekUitlegDoorKnop) muziekUitlegDoorKnop.focus();
         } else {
           intro(beginRonde);
@@ -1285,12 +1319,28 @@ window.QRPodium = (function () {
   }
   function speelMedia(klaar, handmatig) {
     var m = $('media'), knop = $('speel'), plaat = $('plaat') || (knop.classList.contains('plaat') ? knop : null), laag = $('wacht-laag'), introVlak = $('luister-intro'), actiefVlak = $('luister-actief');
+    var eindeTimer = null, aanHetSpoelen = false;
+    function annuleerEinde() {
+      clearTimeout(eindeTimer);
+      eindeTimer = null;
+    }
     function start() {
       if (pauze) return;
+      annuleerEinde();
       var p = m.play();
       if (p && p.catch) p.catch(function () { if (!plaat && !handmatig) knop.hidden = false; });
     }
+    m.addEventListener('seeking', function () {
+      aanHetSpoelen = true;
+      annuleerEinde();
+    });
+    m.addEventListener('seeked', function () {
+      aanHetSpoelen = false;
+      annuleerEinde();
+    });
     m.addEventListener('play', function () {
+      aanHetSpoelen = false;
+      annuleerEinde();
       pauzeerAchtergrondmuziek();
       if (plaat) plaat.classList.add('speelt'); else knop.hidden = true;
       if (laag) laag.hidden = true;
@@ -1304,7 +1354,17 @@ window.QRPodium = (function () {
     m.addEventListener('ended', function () {
       if (plaat) plaat.classList.remove('speelt');
       if (fase !== 'lobby' && fase !== 'eind' && !pauze) startAchtergrondmuziek();
-      straks(klaar, 1200);
+      if (aanHetSpoelen) return;
+      var duur = m.duration;
+      if (typeof duur === 'number' && !isNaN(duur) && duur > 0 && m.currentTime < duur - 0.75) return;
+      annuleerEinde();
+      eindeTimer = setTimeout(function () {
+        eindeTimer = null;
+        if (!m.paused || m.seeking) return;
+        var d = m.duration;
+        if (typeof d === 'number' && !isNaN(d) && d > 0 && m.currentTime < d - 0.75) return;
+        klaar();
+      }, 1200);
     });
     if (plaat) m.addEventListener('timeupdate', function () { if (m.duration) $('voortgang').style.strokeDashoffset = 289 * (1 - m.currentTime / m.duration); });
     knop.onclick = function () {
